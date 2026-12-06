@@ -23,6 +23,7 @@ type Answer = {
 type Question = {
   id: string;
   q: string;
+  /** whole words or phrases; a trailing * matches the start of a word ("expir*" = expire, expiring) */
   keywords: string[];
   roles: Role[];
   section?: Section; // only shown to users who can see this section
@@ -76,13 +77,19 @@ const QUESTIONS: Question[] = [
     id: "latest-po",
     q: "What's our latest purchase order?",
     keywords: [
+      "purchase order",
       "latest po",
       "last po",
       "recent po",
-      "latest purchase",
-      "last purchase",
       "newest po",
       "new po",
+      "po number",
+      "latest purchase",
+      "last purchase",
+      "recent purchase",
+      "newest purchase",
+      "latest order",
+      "last order",
     ],
     roles: ["admin"],
     answer: (d, base) => {
@@ -115,7 +122,17 @@ const QUESTIONS: Question[] = [
   {
     id: "overdue-po",
     q: "Which purchase orders are overdue?",
-    keywords: ["overdue", "late", "delayed", "pending po", "open po"],
+    keywords: [
+      "overdue",
+      "late",
+      "delayed",
+      "pending po",
+      "open po",
+      "purchase order",
+      "not delivered",
+      "not arrived",
+      "behind schedule",
+    ],
     roles: ["admin"],
     answer: (d, base) => {
       const late = d.purchaseOrders
@@ -141,7 +158,7 @@ const QUESTIONS: Question[] = [
   {
     id: "profit",
     q: "How is our profit this year?",
-    keywords: ["profit", "loss", "p&l", "pnl", "income", "margin", "earning"],
+    keywords: ["profit*", "loss", "p&l", "pnl", "income", "margin*", "earning*", "bottom line"],
     roles: ["admin", "executive"],
     answer: (d, base) =>
       reportAnswer(d, base, "profit-and-loss", "Here's the Profit and Loss for this financial year so far:"),
@@ -149,7 +166,7 @@ const QUESTIONS: Question[] = [
   {
     id: "sales-month",
     q: "Show me this month's sales",
-    keywords: ["sales", "sold", "revenue", "invoice", "this month"],
+    keywords: ["sales", "sale", "sold", "revenue", "invoice*", "this month", "turnover", "selling"],
     roles: ["admin", "executive"],
     answer: (d, base) => {
       const now = isoDate(today());
@@ -165,7 +182,16 @@ const QUESTIONS: Question[] = [
   {
     id: "stock",
     q: "What's our current stock position?",
-    keywords: ["stock", "inventory", "balance", "quantity", "warehouse"],
+    keywords: [
+      "stock",
+      "inventory",
+      "stock position",
+      "stock level*",
+      "on hand",
+      "quantity",
+      "quantities",
+      "warehouse",
+    ],
     roles: ["admin", "rep", "executive"],
     answer: (d, base) => reportAnswer(d, base, "stock-balance", "Current stock across the warehouse:"),
   },
@@ -175,7 +201,7 @@ QUESTIONS.push(
   {
     id: "expiry",
     q: "Which items expire this week?",
-    keywords: ["expir", "expire", "spoil", "best before", "use by"],
+    keywords: ["expir*", "spoil*", "best before", "use by", "going off", "shelf life"],
     roles: ["admin", "rep"],
     section: "grocery",
     answer: (d, base) => {
@@ -205,7 +231,21 @@ QUESTIONS.push(
   {
     id: "owes",
     q: "Which customers have the largest balances?",
-    keywords: ["owe", "receivable", "outstanding", "unpaid", "debtor", "due from"],
+    keywords: [
+      "owe",
+      "owes",
+      "owed",
+      "owing",
+      "receivable*",
+      "outstanding",
+      "unpaid",
+      "debtor*",
+      "due from",
+      "customer balance*",
+      "largest balance*",
+      "balances",
+      "customers",
+    ],
     roles: ["admin", "executive"],
     answer: (d, base) => {
       const def = REPORTS["accounts-receivable"];
@@ -237,7 +277,17 @@ QUESTIONS.push(
   {
     id: "top-store",
     q: "Which store sold the most this month?",
-    keywords: ["store", "branch", "outlet", "best store", "top store"],
+    keywords: [
+      "store",
+      "stores",
+      "branch*",
+      "outlet*",
+      "best store",
+      "top store",
+      "sold the most",
+      "which store",
+      "best performing",
+    ],
     roles: ["admin", "executive"],
     answer: (d, base) => {
       const from = `${isoDate(today()).slice(0, 7)}-01`;
@@ -277,7 +327,7 @@ QUESTIONS.push(
   {
     id: "approvals",
     q: "What needs my approval?",
-    keywords: ["approv", "pending", "waiting", "sign off", "request"],
+    keywords: ["approv*", "pending", "waiting", "sign off", "request*", "needs my"],
     roles: ["admin"],
     answer: (d, base) => {
       const pending = d.approvals.filter((a) => a.status === "pending");
@@ -319,19 +369,33 @@ QUESTIONS.push(
   },
 );
 
+const esc = (k: string) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const kwRegex = (k: string) =>
+  new RegExp(`(^|[^a-z0-9&])${esc(k.replace(/\*$/, ""))}${k.endsWith("*") ? "" : "(?![a-z0-9])"}`);
+const normalise = (text: string) =>
+  ` ${text
+    .toLowerCase()
+    .replace(/p\.\s?o\.?/g, "po") // "P.O." = "po"
+    .replace(/[^a-z0-9&\s]/g, " ")
+    .replace(/\s+/g, " ")} `;
+
+/** the question whose keywords cover most of what was typed ("overdue purchase orders" beats "purchase order") */
 const match = (text: string, list: Question[]) => {
-  const t = text.toLowerCase();
-  // the question with the longest matching keyword wins ("pending po" beats "pending")
+  const t = normalise(text);
   let best: Question | undefined;
-  let len = 0;
-  for (const q of list)
-    for (const k of q.keywords)
-      if (t.includes(k) && k.length > len) {
-        best = q;
-        len = k.length;
-      }
+  let score = 0;
+  for (const q of list) {
+    const s = q.keywords.reduce((n, k) => (kwRegex(k).test(t) ? n + k.replace(/\*$/, "").length : n), 0);
+    if (s > score) {
+      best = q;
+      score = s;
+    }
+  }
   return best;
 };
+
+/** how many questions are offered as suggestions */
+const SUGGEST = 2;
 
 type Msg = { from: "me" | "ai"; text: string; answer?: Answer; suggest?: boolean };
 
@@ -385,7 +449,7 @@ export default function AiAssistant({ base }: { base: string }) {
             ? { from: "ai", text: "", answer: hit.answer(data, base) }
             : {
                 from: "ai",
-                text: "This is a demo, so I can only answer a few set questions for now. Try one of these:",
+                text: "I didn't catch that. I can answer questions about purchase orders, sales, profit, stock, expiry, customer balances, stores and approvals. For example:",
                 suggest: true,
               },
         ]);
@@ -394,9 +458,12 @@ export default function AiAssistant({ base }: { base: string }) {
     );
   };
 
+  // just a couple of suggestions; every other question still works when typed
+  const asked = new Set(msgs.filter((m) => m.from === "me").map((m) => match(m.text, questions)?.id));
+  const suggestions = [...questions.filter((q) => !asked.has(q.id)), ...questions].slice(0, SUGGEST);
   const chips = (
     <div className="flex flex-wrap gap-1.5">
-      {questions.map((q) => (
+      {suggestions.map((q) => (
         <button
           key={q.id}
           disabled={typing}
@@ -448,8 +515,8 @@ export default function AiAssistant({ base }: { base: string }) {
 
           <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
             <div className="rounded-2xl rounded-tl-sm bg-slate-100 px-3 py-2 text-sm text-slate-800">
-              Hi {user?.name?.split(" ")[0]}! Ask me about purchase orders, sales, stock, stores or approvals.
-              Pick a question to start:
+              Hi {user?.name?.split(" ")[0]}! Ask me anything about purchase orders, sales, profit, stock,
+              expiry, customer balances, stores or approvals. Type your question below, or try:
             </div>
             {msgs.length === 0 && chips}
 
@@ -492,7 +559,7 @@ export default function AiAssistant({ base }: { base: string }) {
                       </a>
                     ))}
                   </div>
-                  {(m.suggest || i === msgs.length - 1) && !typing && chips}
+                  {m.suggest && i === msgs.length - 1 && !typing && chips}
                 </div>
               ),
             )}
@@ -520,7 +587,7 @@ export default function AiAssistant({ base }: { base: string }) {
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about POs, sales, stock, stores…"
+              placeholder="Type your question…"
               className="input h-10 flex-1"
             />
             <button className="btn-primary h-10 px-3" disabled={!input.trim() || typing} aria-label="Send">
