@@ -1,0 +1,1212 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+body {
+  @apply text-slate-900 antialiased;
+  /* soft theme: a warm lavender-white page with faint pink, mint and peach light */
+  background-color: #fbf9ff;
+  background-image:
+    radial-gradient(1100px 520px at 100% -10%, rgba(244, 154, 193, 0.12), transparent 60%),
+    radial-gradient(900px 520px at -10% 30%, rgba(155, 140, 245, 0.1), transparent 60%),
+    radial-gradient(900px 600px at 60% 115%, rgba(79, 209, 197, 0.1), transparent 60%);
+  background-attachment: fixed;
+}
+
+@layer components {
+  /* sections sit straight on the page: no frame, no shadow. Space and thin lines do the separating */
+  .card {
+    @apply bg-transparent;
+  }
+  /* things that float above the page (pop-ups, the POS cart, sticky summaries) still need a surface */
+  .panel {
+    @apply rounded-2xl bg-white;
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.05),
+      0 12px 32px -12px rgba(15, 23, 42, 0.18);
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:opacity-50;
+  }
+  /* soft lavender gradient, the one "do it" colour across the app */
+  .btn-primary {
+    @apply btn bg-gradient-to-b from-[#a596f8] to-[#7464e6] text-white shadow-sm shadow-violet-400/40 hover:from-[#b2a5fa] hover:to-[#8273ec] active:translate-y-px;
+  }
+  .btn-ghost {
+    @apply btn bg-slate-900/[0.04] text-slate-700 hover:bg-slate-900/[0.08];
+  }
+  .btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-red-700;
+  }
+  .input {
+    @apply w-full rounded-lg border border-transparent bg-slate-900/[0.04] px-3 py-2 text-sm outline-none transition placeholder:text-slate-400 hover:bg-slate-900/[0.06] focus:border-violet-300 focus:bg-white focus:ring-4 focus:ring-violet-100;
+  }
+  .label {
+    @apply mb-1 block text-xs font-medium text-slate-600;
+  }
+  .th {
+    @apply whitespace-nowrap px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400;
+  }
+  .td {
+    @apply whitespace-nowrap px-4 py-2.5 text-sm text-slate-700;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+}
+
+/* Sidebar: slim, dark scrollbar that only shows on hover */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.sidebar-scroll:hover {
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+.sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar-scroll::-webkit-scrollbar-button {
+  display: none;
+  height: 0;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+}
+.sidebar-scroll:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+}
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* ---------- phones: tables turn into cards ----------
+   any <table class="rtable"> gets labelled cells (see components/AutoLabels.tsx) */
+@media (max-width: 639px) {
+  .rtable thead {
+    display: none;
+  }
+  .rtable,
+  .rtable tbody {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+  }
+  .rtable tr {
+    display: block;
+    padding: 12px 16px;
+    border-bottom: 1px solid #eef1f4;
+  }
+  .rtable tr:last-child {
+    border-bottom: 0;
+  }
+  .rtable td {
+    display: flow-root;
+    padding: 3px 0 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    white-space: normal !important;
+    text-align: right !important;
+    overflow-wrap: anywhere;
+  }
+  .rtable td::before {
+    content: attr(data-label);
+    float: left;
+    max-width: 45%;
+    margin-right: 12px;
+    padding-top: 2px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+  .rtable td[data-label=""]::before {
+    content: none;
+  }
+  .rtable td:not(:first-child) > .flex {
+    justify-content: flex-end;
+  }
+  .rtable.stack td > .flex {
+    justify-content: flex-start;
+  }
+
+  /* first cell is the card's title */
+  .rtable td:first-child {
+    text-align: left !important;
+    font-weight: 600;
+    color: #0f1720;
+  }
+  .rtable td:first-child::before {
+    content: none;
+  }
+  .rtable td:empty {
+    display: none;
+  }
+
+  /* editable child tables: label above, input full width */
+  .rtable.stack tr {
+    position: relative;
+    padding-top: 14px;
+  }
+  .rtable.stack td {
+    display: block;
+    text-align: left !important;
+    padding: 4px 0 !important;
+  }
+  .rtable.stack td::before {
+    display: block;
+    float: none;
+    max-width: none;
+    margin-bottom: 4px;
+  }
+  .rtable.stack td:first-child::before {
+    content: "Row ";
+    display: inline;
+    font-size: inherit;
+    text-transform: none;
+    letter-spacing: 0;
+    color: inherit;
+  }
+  .rtable.stack td[data-label=""] {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    width: auto;
+  }
+
+  /* reports keep the table, with the first column pinned */
+  .pin-first {
+    --indent-step: 10px;
+  }
+  .pin-first .td,
+  .pin-first .th {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .pin-first td:first-child,
+  .pin-first th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 150px !important;
+    max-width: 52vw;
+    white-space: normal;
+    box-shadow: 1px 0 0 #e2e8f0;
+    background: #fff;
+  }
+  .pin-first td:first-child button {
+    text-align: left;
+  }
+  .pin-first th:first-child {
+    background: #f8fafc;
+    z-index: 2;
+  }
+}
+
+/* POS: print only the receipt block */
+@media print {
+  html.print-receipt body * {
+    visibility: hidden !important;
+  }
+  html.print-receipt #pos-receipt,
+  html.print-receipt #pos-receipt * {
+    visibility: visible !important;
+  }
+  html.print-receipt #pos-receipt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 76mm;
+    max-width: none;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---- charts: motion ---- */
+.chart {
+  color: #94a3b8; /* axis labels */
+}
+.chart .recharts-cartesian-grid line {
+  stroke: #e8edf4;
+}
+.chart-clickable .recharts-wrapper {
+  cursor: pointer;
+}
+.chart .chart-bar {
+  transition:
+    opacity 0.25s ease,
+    filter 0.25s ease;
+}
+/* (2) a bar column lifts with a little spring */
+.chart-col {
+  transition:
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.25s ease;
+}
+/* (5) bars grow in one after another */
+.chart-grow,
+.chart-grow-x {
+  transform-box: fill-box;
+  animation: bar-grow 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.chart-grow {
+  transform-origin: 50% 100%;
+}
+.chart-grow-x {
+  transform-origin: 0 50%;
+  animation-name: bar-grow-x;
+}
+.chart-bubble {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: chart-pop-in 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* (1) crosshair glides between points; the active dot pulses */
+.chart-xhair {
+  transition: transform 0.14s ease-out;
+}
+.chart-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: chart-halo 1.6s ease-out infinite;
+}
+.chart .chart-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: chart-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* (3) a pie slice slides out */
+.chart-slice-out {
+  transform: translate(var(--dx), var(--dy));
+  animation: slice-out 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.chart-tip {
+  animation: chart-tip-in 0.18s ease-out;
+}
+.share-seg {
+  animation: share-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transform-origin: left;
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes bar-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes chart-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes chart-halo {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.35;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@keyframes chart-pop {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes slice-out {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+@keyframes chart-tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes share-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+/* (4) change chips fade in after the number has counted up */
+.chip-in {
+  animation: chip-in 0.5s ease-out 0.6s both;
+}
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chart-grow,
+  .chart-grow-x,
+  .chart-bubble,
+  .chart-halo,
+  .chart .chart-dot,
+  .chart-tip,
+  .share-seg,
+  .chart-slice-out,
+  .chip-in {
+    animation: none;
+  }
+}
+.menu-pop {
+  animation: chart-tip-in 0.14s ease-out;
+}
+
+/* dashboard background: soft blue → violet → mint, with glowing corners */
+.dash-bg {
+  background:
+    radial-gradient(900px 520px at 85% -5%, rgba(196, 167, 240, 0.4), transparent 60%),
+    radial-gradient(800px 480px at 5% 15%, rgba(244, 154, 193, 0.28), transparent 60%),
+    radial-gradient(900px 560px at 70% 105%, rgba(79, 209, 197, 0.26), transparent 60%),
+    radial-gradient(700px 420px at 20% 90%, rgba(249, 179, 132, 0.18), transparent 60%), #fbf9ff;
+}
+
+/* gauges */
+.gauge-track {
+  stroke: #e8edf4;
+}
+.gauge-needle {
+  fill: #0f172a;
+}
+.gauge-hub {
+  fill: #0f172a;
+  stroke: #fff;
+  stroke-width: 3;
+}
+.gauge svg {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.gauge:hover svg {
+  transform: scale(1.04);
+}
+
+/* ---- data grids: sticky headers, mono numbers, density ---- */
+.grid-scroll {
+  /* tables grow with the page: no scroller inside the page (the full view shows everything) */
+  max-height: none;
+}
+.grid-head th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(248, 250, 252, 0.94);
+  backdrop-filter: blur(6px);
+}
+.grid-head {
+  box-shadow: inset 0 -1px 0 #e2e8f0;
+}
+/* right-aligned figures line up like a spreadsheet */
+.rtable td.text-right,
+.rtable td.tabular-nums {
+  font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+.rtable tbody tr {
+  transition: background-color 0.12s;
+}
+.rtable tbody tr:hover {
+  background: rgba(37, 99, 235, 0.035);
+}
+.density-compact .td {
+  padding-top: 5px;
+  padding-bottom: 5px;
+  font-size: 13px;
+}
+.density-compact .th {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+@media (max-width: 639px) {
+  .grid-scroll {
+    max-height: none;
+  }
+  .rtable td.text-right,
+  .rtable td.tabular-nums {
+    font-family: inherit;
+  }
+}
+
+/* ---- loading skeletons and page transitions ---- */
+.skel,
+.skel-dark {
+  background: linear-gradient(90deg, #e9eef5 0%, #f6f8fb 40%, #e9eef5 80%);
+  background-size: 300% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+.skel-dark {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.14) 40%,
+    rgba(255, 255, 255, 0.06) 80%
+  );
+  background-size: 300% 100%;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.page-in {
+  animation: page-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skel,
+  .skel-dark,
+  .page-in {
+    animation: none;
+  }
+}
+
+/* ---- infographic cards (components/InfographicCards.tsx): --ic is the card's accent ---- */
+.info-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  padding: 1.1rem 1.15rem 1rem;
+  background: linear-gradient(160deg, var(--ic-soft) 0%, rgba(255, 255, 255, 0.72) 55%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.7),
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 10px 28px -16px rgba(15, 23, 42, 0.2);
+  backdrop-filter: blur(6px);
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s;
+  animation: page-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+a.info-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.8),
+    0 18px 36px -16px rgba(15, 23, 42, 0.28);
+}
+.info-card:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.info-card:nth-child(3) {
+  animation-delay: 0.12s;
+}
+.info-card:nth-child(4) {
+  animation-delay: 0.18s;
+}
+.info-card > * {
+  position: relative;
+}
+.info-card-glow {
+  position: absolute !important;
+  right: -40px;
+  top: -40px;
+  width: 140px;
+  height: 140px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--ic-soft) 0%, transparent 70%);
+  pointer-events: none;
+}
+.info-card-icon {
+  display: inline-flex;
+  border-radius: 0.6rem;
+  padding: 0.35rem;
+  color: #fff;
+  background: var(--ic);
+  box-shadow: 0 4px 10px -4px var(--ic);
+}
+.info-card-icon svg {
+  width: 14px;
+  height: 14px;
+}
+.info-track {
+  stroke: rgba(15, 23, 42, 0.07);
+}
+.info-track-bg {
+  background: rgba(15, 23, 42, 0.07);
+}
+.info-draw {
+  stroke-dasharray: 1;
+  animation: info-draw 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.info-fade {
+  animation: chip-in 0.8s ease-out 0.4s both;
+}
+.info-dot {
+  background: var(--ic);
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 5px var(--ic-soft);
+  animation: info-dot-in 0.4s ease-out 1s both;
+}
+@keyframes info-dot-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.info-step {
+  background: #fff;
+  color: #475569;
+  box-shadow:
+    inset 0 0 0 2px var(--ic-soft),
+    0 1px 2px rgba(15, 23, 42, 0.06);
+  animation: chart-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+.info-step-hot {
+  background: var(--ic);
+  color: #fff;
+  box-shadow: 0 4px 12px -4px var(--ic);
+}
+@keyframes info-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .info-card,
+  .info-draw,
+  .info-fade,
+  .info-dot,
+  .info-step {
+    animation: none;
+  }
+}
+
+/* ---- dark theme (the colour classes themselves are mapped in theme-dark.css) ---- */
+html.dark {
+  color-scheme: dark;
+}
+.dark body {
+  background-color: #2a2f40;
+  color: #e2e8f0;
+  background-image:
+    radial-gradient(1100px 500px at 100% -10%, rgba(37, 99, 235, 0.16), transparent 60%),
+    radial-gradient(900px 420px at -10% 110%, rgba(8, 145, 178, 0.1), transparent 60%);
+}
+.dark .dash-bg {
+  background:
+    radial-gradient(900px 520px at 85% -5%, rgba(79, 70, 229, 0.28), transparent 60%),
+    radial-gradient(800px 480px at 5% 15%, rgba(14, 165, 233, 0.18), transparent 60%),
+    radial-gradient(900px 560px at 70% 105%, rgba(8, 145, 178, 0.18), transparent 60%),
+    linear-gradient(135deg, #2a2f40 0%, #2f2e48 50%, #2a3242 100%);
+}
+.dark .panel {
+  background: #3a3f57;
+  box-shadow:
+    0 0 0 1px rgba(148, 163, 184, 0.12),
+    0 20px 40px -12px rgba(0, 0, 0, 0.6);
+}
+.dark .input {
+  background-color: rgba(226, 232, 240, 0.06);
+  color: #e2e8f0;
+}
+.dark .input:hover {
+  background-color: rgba(226, 232, 240, 0.09);
+}
+.dark .input:focus {
+  background-color: #31364a;
+  border-color: #3b82f6;
+  --tw-ring-color: rgba(59, 130, 246, 0.25);
+}
+.dark .btn-ghost {
+  background-color: rgba(226, 232, 240, 0.07);
+  color: #cbd5e1;
+}
+.dark .btn-ghost:hover {
+  background-color: rgba(226, 232, 240, 0.12);
+}
+.dark .label {
+  color: #94a3b8;
+}
+.dark .th {
+  color: #7c8ba3;
+}
+.dark .td {
+  color: #cbd5e1;
+}
+.dark .grid-head th {
+  background: rgba(49, 54, 74, 0.94);
+}
+.dark .grid-head {
+  box-shadow: inset 0 -1px 0 rgba(148, 163, 184, 0.18);
+}
+.dark .rtable tbody tr:hover {
+  background: rgba(96, 165, 250, 0.06);
+}
+.dark .chart {
+  color: #64748b;
+}
+.dark .chart .recharts-cartesian-grid line {
+  stroke: rgba(148, 163, 184, 0.14);
+}
+.dark .gauge-track {
+  stroke: rgba(148, 163, 184, 0.16);
+}
+.dark .gauge-needle,
+.dark .gauge-hub {
+  fill: #e2e8f0;
+}
+.dark .gauge-hub {
+  stroke: #31364a;
+}
+.dark .skel {
+  background: linear-gradient(90deg, #363b51 0%, #42475f 40%, #363b51 80%);
+  background-size: 300% 100%;
+}
+.dark select option {
+  background: #363b51;
+  color: #e2e8f0;
+}
+.dark .recharts-default-legend {
+  color: #94a3b8;
+}
+@media (max-width: 639px) {
+  .dark .rtable tr {
+    border-bottom-color: rgba(148, 163, 184, 0.14);
+  }
+}
+/* the sidebar's pop-out menus sit inside the always-dark sidebar, so they get their dark look here */
+.dark .flyout-panel {
+  background: #3a3f57;
+  border-color: rgba(148, 163, 184, 0.16);
+  color: #e2e8f0;
+}
+.dark .flyout-panel .text-slate-900,
+.dark .flyout-panel .text-slate-800,
+.dark .flyout-panel .text-slate-700 {
+  color: #cbd5e1;
+}
+.dark .flyout-panel .text-slate-600,
+.dark .flyout-panel .text-slate-500 {
+  color: #94a3b8;
+}
+.dark .flyout-panel .text-slate-400 {
+  color: #64748b;
+}
+.dark .flyout-panel .hover\:bg-slate-100:hover,
+.dark .flyout-panel .hover\:bg-slate-50:hover,
+.dark .flyout-panel li:hover {
+  background-color: rgba(226, 232, 240, 0.07);
+}
+.dark .flyout-panel .border-slate-100,
+.dark .flyout-panel .border-slate-200 {
+  border-color: rgba(148, 163, 184, 0.16);
+}
+.dark .flyout-panel .bg-slate-50,
+.dark .flyout-panel .bg-slate-100 {
+  background-color: rgba(226, 232, 240, 0.06);
+}
+
+/* ---------- data tables: soft pink / lavender / turquoise ---------- */
+.grid-head th,
+.pin-first thead th {
+  background: linear-gradient(180deg, #fcf9ff 0%, #f6f0ff 100%);
+  color: #7c6aa6;
+}
+.grid-head {
+  box-shadow: inset 0 -2px 0 #ede4ff;
+}
+.grid-head th:first-child {
+  box-shadow: inset 3px 0 0 #f9a8d4;
+}
+.flat-table tbody tr:nth-child(even),
+.pin-first tbody tr:nth-child(even) {
+  background-color: #fdfbff;
+}
+.flat-table tbody tr,
+.pin-first tbody tr {
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.flat-table tbody tr:hover,
+.pin-first tbody tr:hover {
+  background-color: #fdf2fa;
+  box-shadow: inset 3px 0 0 #c4b5fd;
+}
+/* key columns only: hide the middle columns, keep the last (usually the status) */
+.tbl-basic[data-keep="2"] :is(th, td):nth-child(n + 3):not(:last-child),
+.tbl-basic[data-keep="3"] :is(th, td):nth-child(n + 4):not(:last-child),
+.tbl-basic[data-keep="4"] :is(th, td):nth-child(n + 5):not(:last-child),
+.tbl-basic[data-keep="5"] :is(th, td):nth-child(n + 6):not(:last-child),
+.tbl-basic[data-keep="6"] :is(th, td):nth-child(n + 7):not(:last-child),
+.tbl-basic[data-keep="7"] :is(th, td):nth-child(n + 8):not(:last-child) {
+  display: none;
+}
+.table-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #fdf2f8 0%, #f5f3ff 50%, #f0fdfa 100%);
+  font-size: 12px;
+  color: #6b5b8f;
+}
+.table-foot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #6d28d9;
+  font-weight: 600;
+  box-shadow:
+    0 0 0 1px #ddd6fe,
+    0 1px 2px rgba(109, 40, 217, 0.08);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.table-foot-btn:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 1px #c4b5fd,
+    0 4px 12px rgba(109, 40, 217, 0.15);
+}
+/* the full view: the table uses the whole window */
+.grid-full {
+  max-height: calc(100vh - 140px);
+}
+.full-view {
+  background: linear-gradient(180deg, #fdfaff 0%, #f8fafc 240px);
+}
+@media print {
+  .tbl-basic :is(th, td) {
+    display: table-cell !important;
+  }
+}
+
+.dark .grid-head th,
+.dark .pin-first thead th {
+  background: linear-gradient(180deg, #3e3c5e 0%, #3a3858 100%);
+  color: #b9a7e8;
+}
+.dark .grid-head {
+  box-shadow: inset 0 -2px 0 rgba(167, 139, 250, 0.25);
+}
+.dark .flat-table tbody tr:nth-child(even),
+.dark .pin-first tbody tr:nth-child(even) {
+  background-color: rgba(167, 139, 250, 0.04);
+}
+.dark .flat-table tbody tr:hover,
+.dark .pin-first tbody tr:hover {
+  background-color: rgba(244, 114, 182, 0.08);
+}
+.dark .table-foot {
+  background: linear-gradient(
+    90deg,
+    rgba(244, 114, 182, 0.1),
+    rgba(167, 139, 250, 0.1),
+    rgba(45, 212, 191, 0.1)
+  );
+  color: #c4b5fd;
+}
+.dark .table-foot-btn {
+  background: #3a3858;
+  color: #c4b5fd;
+  box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.35);
+}
+.dark .full-view {
+  background: #2c3143;
+}
+
+/* ---------- soft theme: the sidebar in light mode (dark mode keeps the plum sidebar) ---------- */
+html:not(.dark) .soft-side {
+  background: linear-gradient(180deg, #f4f0ff 0%, #fbf3fa 55%, #f0fbf8 100%) !important;
+  color: #3b3561;
+  box-shadow: inset -1px 0 0 #ebe4fb;
+}
+html:not(.dark) .soft-side .text-white:not([class*="bg-red"]) {
+  color: #2f2952;
+}
+html:not(.dark) .soft-side .text-slate-300 {
+  color: #4f4878;
+}
+html:not(.dark) .soft-side .text-slate-400 {
+  color: #8079ab;
+}
+html:not(.dark) .soft-side .text-slate-500 {
+  color: #a69bd6;
+}
+html:not(.dark) .soft-side .hover\:text-white:hover {
+  color: #2f2952;
+}
+html:not(.dark) .soft-side .hover\:bg-white\/5:hover,
+html:not(.dark) .soft-side .hover\:bg-white\/10:hover {
+  background-color: rgba(149, 133, 242, 0.1);
+}
+html:not(.dark) .soft-side .from-white\/15 {
+  background: #fff;
+  color: #5b4bd6 !important;
+  box-shadow:
+    0 1px 2px rgba(91, 75, 214, 0.08),
+    0 8px 20px -10px rgba(149, 133, 242, 0.55);
+}
+html:not(.dark) .soft-side .bg-white\/15 {
+  background-color: #ede8ff;
+  color: #6d5ce7;
+}
+html:not(.dark) .soft-side .border-white\/10 {
+  border-color: #ebe4fb;
+}
+html:not(.dark) .soft-side .bg-red-600,
+html:not(.dark) .soft-side .bg-red-500 {
+  background-color: #ec6fa5;
+}
+html:not(.dark) .soft-side .ring-ink-900 {
+  --tw-ring-color: #f4f0ff;
+}
+html:not(.dark) .soft-side .sidebar-scroll {
+  scrollbar-color: #d9cffb transparent;
+}
+.soft-logo {
+  background: linear-gradient(135deg, #b4a5fa 0%, #f49ac1 55%, #7fdccf 100%);
+  box-shadow: 0 8px 18px -8px rgba(149, 133, 242, 0.7);
+}
+/* the "to pay" panel and other always-dark boxes: soft plum gradient */
+.on-dark.bg-ink-900:not(aside) {
+  background: linear-gradient(135deg, #4b427a 0%, #6a5a9e 60%, #8a6aa6 100%);
+}
+html:not(.dark) .soft-side .soft-logo {
+  color: #fff;
+}
+
+/* ---------- scrollbars: none on tab strips, slim and soft everywhere else ---------- */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.fade-left {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 40px);
+  mask-image: linear-gradient(90deg, transparent 0, #000 40px);
+}
+.fade-right {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent 100%);
+}
+.fade-left.fade-right {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 40px,
+    #000 calc(100% - 40px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+}
+.strip-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  height: 26px;
+  width: 26px;
+  border-radius: 999px;
+  background: #fff;
+  color: #6d5ce7;
+  box-shadow:
+    0 0 0 1px #e6defb,
+    0 4px 10px -4px rgba(109, 92, 231, 0.35);
+  transition: transform 0.15s ease;
+}
+.strip-arrow:hover {
+  transform: translateY(-50%) scale(1.08);
+}
+.dark .strip-arrow {
+  background: #3e3c5e;
+  color: #c4b5fd;
+  box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.3);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #ddd3fb transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #ddd3fb;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #c4b5fd;
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+.dark * {
+  scrollbar-color: rgba(167, 139, 250, 0.3) transparent;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(167, 139, 250, 0.3);
+  background-clip: padding-box;
+}
+
+/* keyboard focus: a soft lavender ring instead of the browser's black outline; none for mouse clicks */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+a:focus-visible,
+button:focus-visible,
+[role="tab"]:focus-visible {
+  outline: 2px solid #c4b5fd;
+  outline-offset: 2px;
+}
+.dark .info-card {
+  background: linear-gradient(160deg, var(--ic-soft) 0%, rgba(54, 59, 81, 0.78) 60%);
+  box-shadow:
+    inset 0 0 0 1px rgba(148, 163, 184, 0.12),
+    0 14px 30px -16px rgba(0, 0, 0, 0.6);
+}
+.dark .info-track {
+  stroke: rgba(148, 163, 184, 0.16);
+}
+.dark .info-track-bg {
+  background: rgba(148, 163, 184, 0.16);
+}
+.dark .info-step {
+  background: #3a3f57;
+  color: #cbd5e1;
+}
+.dark .info-step-hot {
+  background: var(--ic);
+  color: #fff;
+}
+.dark .info-dot {
+  box-shadow:
+    0 0 0 2px #3a3f57,
+    0 0 0 5px var(--ic-soft);
+}
+
+/* ---------- dark theme, "dusk": softer on the eyes ----------
+   A dim slate-indigo base instead of near-black, lifted panels, off-white text,
+   gentler glows and a calmer sidebar. */
+.dark body {
+  color: #dfe2ec;
+  background-image:
+    radial-gradient(1100px 500px at 100% -10%, rgba(139, 120, 240, 0.12), transparent 60%),
+    radial-gradient(900px 420px at -10% 110%, rgba(45, 212, 191, 0.07), transparent 60%);
+}
+.dark .dash-bg {
+  background:
+    radial-gradient(900px 520px at 85% -5%, rgba(139, 120, 240, 0.16), transparent 60%),
+    radial-gradient(800px 480px at 5% 15%, rgba(96, 165, 250, 0.08), transparent 60%),
+    radial-gradient(900px 560px at 70% 105%, rgba(45, 212, 191, 0.08), transparent 60%),
+    linear-gradient(135deg, #2a2f40 0%, #2f2e48 50%, #2a3242 100%);
+}
+.dark .soft-side {
+  background: linear-gradient(180deg, #34354f 0%, #2e3047 100%) !important;
+  box-shadow: inset -1px 0 0 rgba(180, 186, 214, 0.1);
+}
+.dark .soft-side .text-slate-500 {
+  color: #9ea5c0;
+}
+.dark .panel,
+.dark .flyout-panel {
+  box-shadow:
+    0 0 0 1px rgba(180, 186, 214, 0.14),
+    0 18px 36px -14px rgba(10, 12, 24, 0.55);
+}
+.dark .info-card {
+  box-shadow:
+    inset 0 0 0 1px rgba(180, 186, 214, 0.13),
+    0 12px 28px -16px rgba(10, 12, 24, 0.5);
+}
+.dark .input {
+  background-color: rgba(223, 226, 236, 0.07);
+  color: #dfe2ec;
+}
+.dark .input:focus {
+  background-color: #31364a;
+  border-color: #8b7cf0;
+  --tw-ring-color: rgba(139, 124, 240, 0.28);
+}
+.dark .th {
+  color: #9aa1bb;
+}
+.dark .td {
+  color: #d3d7e4;
+}
+.dark .grid-head th,
+.dark .pin-first thead th {
+  background: linear-gradient(180deg, #403e60 0%, #3c3a5b 100%);
+  color: #cbc0f2;
+}
+.dark .flat-table tbody tr:nth-child(even),
+.dark .pin-first tbody tr:nth-child(even) {
+  background-color: rgba(203, 192, 242, 0.035);
+}
+.dark .flat-table tbody tr:hover,
+.dark .pin-first tbody tr:hover,
+.dark .rtable tbody tr:hover {
+  background-color: rgba(203, 192, 242, 0.07);
+}
+.dark .table-foot {
+  background: linear-gradient(90deg, rgba(244, 154, 193, 0.09), rgba(180, 165, 250, 0.09), rgba(127, 220, 207, 0.09));
+  color: #cbc0f2;
+}
+.dark .chart .recharts-cartesian-grid line {
+  stroke: rgba(180, 186, 214, 0.14);
+}
+.dark .chart {
+  color: #9ea5c0;
+}
+
+/* ---------- loyalty: birthdays & anniversaries ---------- */
+/* soft festive banner; the confetti sits at the edges, clear of the text */
+.celebrate-banner {
+  background:
+    radial-gradient(circle at 2.5% 18%, rgba(244, 114, 182, 0.45) 0 3px, transparent 4px),
+    radial-gradient(circle at 4% 84%, rgba(251, 191, 36, 0.55) 0 3px, transparent 4px),
+    radial-gradient(circle at 77% 12%, rgba(139, 92, 246, 0.4) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 98% 50%, rgba(20, 184, 166, 0.45) 0 3px, transparent 4px),
+    radial-gradient(circle at 88% 90%, rgba(244, 114, 182, 0.4) 0 2px, transparent 3px),
+    linear-gradient(120deg, #fff1f6 0%, #f5f0ff 50%, #ecfbf8 100%);
+  box-shadow: inset 0 0 0 1px rgba(196, 181, 253, 0.45);
+}
+.celebrate-head {
+  --dot: rgba(255, 255, 255, 0.7);
+}
+.celebrate-head.is-birthday {
+  background:
+    radial-gradient(circle at 15% 25%, var(--dot) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 40% 70%, var(--dot) 0 2px, transparent 3px),
+    radial-gradient(circle at 62% 30%, var(--dot) 0 3px, transparent 4px),
+    radial-gradient(circle at 85% 75%, var(--dot) 0 2px, transparent 3px),
+    linear-gradient(120deg, #fb7185 0%, #f9a8d4 45%, #fcd34d 100%);
+}
+.celebrate-head.is-anniversary {
+  background:
+    radial-gradient(circle at 18% 70%, var(--dot) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 45% 25%, var(--dot) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 65%, var(--dot) 0 3px, transparent 4px),
+    radial-gradient(circle at 88% 30%, var(--dot) 0 2px, transparent 3px),
+    linear-gradient(120deg, #a78bfa 0%, #c4b5fd 45%, #5eead4 100%);
+}
+.dark .celebrate-banner {
+  background:
+    radial-gradient(circle at 2.5% 18%, rgba(244, 114, 182, 0.4) 0 3px, transparent 4px),
+    radial-gradient(circle at 4% 84%, rgba(251, 191, 36, 0.45) 0 3px, transparent 4px),
+    radial-gradient(circle at 77% 12%, rgba(167, 139, 250, 0.45) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 98% 50%, rgba(45, 212, 191, 0.45) 0 3px, transparent 4px),
+    linear-gradient(120deg, #4a3a55 0%, #3f3a5e 50%, #2f4a4f 100%);
+  box-shadow: inset 0 0 0 1px rgba(196, 181, 253, 0.2);
+}
+/* dark mode: deeper versions of the same colours (no filter, so the labels on top stay crisp) */
+.dark .celebrate-head {
+  --dot: rgba(255, 255, 255, 0.45);
+}
+.dark .celebrate-head.is-birthday {
+  background:
+    radial-gradient(circle at 15% 25%, var(--dot) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 40% 70%, var(--dot) 0 2px, transparent 3px),
+    radial-gradient(circle at 62% 30%, var(--dot) 0 3px, transparent 4px),
+    radial-gradient(circle at 85% 75%, var(--dot) 0 2px, transparent 3px),
+    linear-gradient(120deg, #c9566a 0%, #c27aa4 45%, #c9a446 100%);
+}
+.dark .celebrate-head.is-anniversary {
+  background:
+    radial-gradient(circle at 18% 70%, var(--dot) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 45% 25%, var(--dot) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 65%, var(--dot) 0 3px, transparent 4px),
+    radial-gradient(circle at 88% 30%, var(--dot) 0 2px, transparent 3px),
+    linear-gradient(120deg, #7c66c9 0%, #8d7fc4 45%, #3fa89c 100%);
+}
+.dark .celebrate-head > span:first-child {
+  background: rgba(30, 33, 48, 0.75);
+  color: #f5f6fa;
+}
