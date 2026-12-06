@@ -37,8 +37,8 @@ export default function PerformancePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Rep performance"
-        subtitle="Sales, tasks, activity and flags for each rep, against their targets."
+        title="Rep targets"
+        subtitle="Each rep's sales, tasks, activity and flags against their targets. Use Targets on a rep's row to change them."
       />
 
       <Card title="Sales this month vs target">

@@ -18,6 +18,8 @@ import {
   ClipboardList,
   FileText,
   Gauge,
+  Target,
+  UserCog,
   LayoutDashboard,
   Lightbulb,
   LogOut,
@@ -704,9 +706,15 @@ export default function Shell({ portal, children }: { portal: Role; children: Re
                 ],
               },
               {
+                title: "Users & reps",
+                items: [
+                  { label: "Users & logins", href: `${base}/users`, icon: UserCog },
+                  { label: "Rep targets", href: `${base}/performance`, icon: Target },
+                ],
+              },
+              {
                 title: "Team",
                 items: [
-                  { label: "Rep performance", href: `${base}/performance`, icon: Gauge },
                   { label: "Daily tasks", href: `${base}/tasks`, icon: CheckSquare },
                   {
                     label: "Shift handover",

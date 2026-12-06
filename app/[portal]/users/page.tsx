@@ -5,10 +5,12 @@ import { Pencil, Plus, Power } from "lucide-react";
 import { useStore } from "@/lib/store";
 import type { Section, User } from "@/lib/types";
 import { Badge, Field, Modal, NoAccess, PageHeader, RowMenu, Table } from "@/components/ui";
-import { SECTION_META, uid } from "@/lib/utils";
+import { fmtMoney, SECTION_META, uid } from "@/lib/utils";
 import { recs } from "@/lib/erp/ledger";
 
 const ALL: Section[] = ["grocery", "bright-idea", "raw-material"];
+
+const ROLE_ORDER: Record<User["role"], number> = { admin: 0, rep: 1, executive: 2, store: 3 };
 
 export default function Users() {
   const { data, user, update } = useStore();
@@ -50,6 +52,7 @@ export default function Users() {
             <th className="th">Name</th>
             <th className="th">Role</th>
             <th className="th">Business Units</th>
+            <th className="th">Targets</th>
             <th className="th text-right">Activities</th>
             <th className="th text-right">Exceptions</th>
             <th className="th">Status</th>
@@ -57,77 +60,96 @@ export default function Users() {
           </tr>
         }
       >
-        {data.users.map((u) => (
-          <tr key={u.id} className="hover:bg-slate-50">
-            <td className="td">
-              <p className="font-medium text-slate-900">{u.name}</p>
-              <p className="text-xs text-slate-500">{u.email}</p>
-            </td>
-            <td className="td">
-              {u.role === "admin" ? (
-                <Badge tone="info">Admin</Badge>
-              ) : u.role === "executive" ? (
-                <Badge tone="warn">Executive</Badge>
-              ) : u.role === "store" ? (
-                <Badge tone="good">Store manager</Badge>
-              ) : (
-                <Badge tone="muted">Rep</Badge>
-              )}
-            </td>
-            <td className="td">
-              {u.role === "store" ? (
-                <span className="text-sm">
-                  {recs(data, "store").find((st) => st.id === u.storeId)?.storeName ?? "No store"}
-                </span>
-              ) : (
-                <div className="flex flex-wrap gap-1">
-                  {u.sections.map((s) => (
-                    <span key={s} className="badge bg-slate-100 text-slate-700">
-                      <span
-                        className="h-1.5 w-1.5 rounded-full"
-                        style={{ background: SECTION_META[s].color }}
-                      />
-                      {SECTION_META[s].label}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </td>
-            <td className="td text-right tabular-nums">{activityCount(u.name)}</td>
-            <td className="td text-right tabular-nums">
-              {flagCount(u.name) ? <Badge tone="danger">{flagCount(u.name)}</Badge> : 0}
-            </td>
-            <td className="td">
-              {u.active ? <Badge tone="good">Active</Badge> : <Badge tone="muted">Disabled</Badge>}
-            </td>
-            <td className="td text-right">
-              <RowMenu
-                label={`Actions for ${u.name}`}
-                actions={[
-                  { label: "Edit", icon: <Pencil />, onClick: () => setEditing(u) },
-                  {
-                    label: u.active ? "Turn off access" : "Turn on access",
-                    icon: <Power />,
-                    danger: u.active,
-                    disabled: u.id === user!.id,
-                    hint: u.id === user!.id ? "You can't turn off your own access" : undefined,
-                    onClick: () => {
-                      if (
-                        u.active &&
-                        !confirm(`Turn off access for ${u.name}? They won't be able to sign in.`)
-                      )
-                        return;
-                      update((d) => {
-                        const x = d.users.find((y) => y.id === u.id)!;
-                        x.active = !x.active;
-                      });
+        {/* admin first, then reps (the accounts you manage most), executives, store managers */}
+        {[...data.users]
+          .sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role])
+          .map((u) => (
+            <tr key={u.id} className="hover:bg-slate-50">
+              <td className="td">
+                <p className="font-medium text-slate-900">{u.name}</p>
+                <p className="text-xs text-slate-500">{u.email}</p>
+              </td>
+              <td className="td">
+                {u.role === "admin" ? (
+                  <Badge tone="info">Admin</Badge>
+                ) : u.role === "executive" ? (
+                  <Badge tone="warn">Executive</Badge>
+                ) : u.role === "store" ? (
+                  <Badge tone="good">Store manager</Badge>
+                ) : (
+                  <Badge tone="muted">Rep</Badge>
+                )}
+              </td>
+              <td className="td">
+                {u.role === "store" ? (
+                  <span className="text-sm">
+                    {recs(data, "store").find((st) => st.id === u.storeId)?.storeName ?? "No store"}
+                  </span>
+                ) : (
+                  <div className="flex flex-wrap gap-1">
+                    {u.sections.map((s) => (
+                      <span key={s} className="badge bg-slate-100 text-slate-700">
+                        <span
+                          className="h-1.5 w-1.5 rounded-full"
+                          style={{ background: SECTION_META[s].color }}
+                        />
+                        {SECTION_META[s].label}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </td>
+              <td className="td">
+                {u.role === "rep" ? (
+                  <div className="text-sm leading-tight">
+                    <p className="tabular-nums text-slate-900">
+                      {fmtMoney(u.monthlySalesTarget)}
+                      <span className="text-xs text-slate-500"> sales / month</span>
+                    </p>
+                    <p className="tabular-nums text-slate-600">
+                      {u.weeklyTaskTarget}
+                      <span className="text-xs text-slate-500"> tasks / week</span>
+                    </p>
+                  </div>
+                ) : (
+                  <span className="text-slate-400">—</span>
+                )}
+              </td>
+              <td className="td text-right tabular-nums">{activityCount(u.name)}</td>
+              <td className="td text-right tabular-nums">
+                {flagCount(u.name) ? <Badge tone="danger">{flagCount(u.name)}</Badge> : 0}
+              </td>
+              <td className="td">
+                {u.active ? <Badge tone="good">Active</Badge> : <Badge tone="muted">Disabled</Badge>}
+              </td>
+              <td className="td text-right">
+                <RowMenu
+                  label={`Actions for ${u.name}`}
+                  actions={[
+                    { label: "Edit", icon: <Pencil />, onClick: () => setEditing(u) },
+                    {
+                      label: u.active ? "Turn off access" : "Turn on access",
+                      icon: <Power />,
+                      danger: u.active,
+                      disabled: u.id === user!.id,
+                      hint: u.id === user!.id ? "You can't turn off your own access" : undefined,
+                      onClick: () => {
+                        if (
+                          u.active &&
+                          !confirm(`Turn off access for ${u.name}? They won't be able to sign in.`)
+                        )
+                          return;
+                        update((d) => {
+                          const x = d.users.find((y) => y.id === u.id)!;
+                          x.active = !x.active;
+                        });
+                      },
                     },
-                  },
-                ]}
-              />
-            </td>
-          </tr>
-        ))}
+                  ]}
+                />
+              </td>
+            </tr>
+          ))}
       </Table>
 
       <Modal
