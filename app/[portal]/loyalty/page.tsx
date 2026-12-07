@@ -3,19 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import {
-  BellOff,
-  Cake,
-  CheckCircle2,
-  Clock,
-  Download,
-  Gift,
-  Heart,
-  PartyPopper,
-  Plus,
-  Sparkles,
-  Users,
-} from "lucide-react";
+import { Cake, CheckCircle2, Download, Gift, Heart, Plus, Sparkles, Users } from "lucide-react";
 import { useStore } from "@/lib/store";
 import {
   autoSendWishes,
@@ -57,91 +45,59 @@ const initials = (name: string) =>
     .slice(0, 2)
     .toUpperCase();
 
-/** one birthday / anniversary: festive header, who it is, and whether the wish has gone out */
-function CelebrationCard({
-  c,
-  portal,
-  text,
-  P,
-}: {
-  c: Celebration;
-  portal: string;
-  text: string;
-  P: string;
-}) {
+/** one birthday / anniversary as a table row: who, what, when, and whether the wish went out */
+function CelebrationRow({ c, portal, text }: { c: Celebration; portal: string; text: string }) {
   const isB = c.kind === "birthday";
   const today = c.inDays === 0;
-  const when = today ? "Today" : c.inDays === 1 ? "Tomorrow" : `in ${c.inDays} days`;
   const sentAt = c.wish?.at && c.wish.at.length > 10 ? new Date(c.wish.at) : null;
   return (
-    <div
-      className={`celebrate-card group overflow-hidden rounded-2xl bg-white shadow-sm ring-1 transition hover:-translate-y-1 hover:shadow-lg ${
-        today ? "ring-rose-200" : "ring-slate-200"
-      }`}
-    >
-      <div className={`celebrate-head relative h-20 ${isB ? "is-birthday" : "is-anniversary"}`}>
-        <span className="absolute right-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm">
-          {today ? "🎉 Today" : `${dayMonth(c.date)} · ${when}`}
-        </span>
-        <span className="absolute -bottom-6 left-4 grid h-14 w-14 place-items-center rounded-2xl bg-white text-lg font-bold text-slate-800 shadow-md ring-4 ring-white">
-          {initials(c.member.name)}
-          <span
-            className={`absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full text-white shadow ${
-              isB ? "bg-rose-500" : "bg-violet-500"
-            }`}
-          >
-            {isB ? <Cake size={14} /> : <Heart size={14} />}
+    <tr>
+      <td className="td">
+        <Link
+          href={`/${portal}/loyalty/${c.member.id}`}
+          className="flex items-center gap-2.5 hover:underline"
+        >
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-slate-100 text-[11px] font-semibold text-slate-600">
+            {initials(c.member.name)}
           </span>
+          <span className="font-medium text-slate-900">{c.member.name}</span>
+        </Link>
+      </td>
+      <td className="td">
+        <span className="inline-flex items-center gap-1.5 text-slate-700">
+          {isB ? (
+            <Cake size={14} className="text-slate-400" />
+          ) : (
+            <Heart size={14} className="text-slate-400" />
+          )}
+          {isB ? "Birthday" : "Anniversary"}
         </span>
-      </div>
-
-      <div className="flex flex-col gap-3 px-4 pb-4 pt-8">
-        <div>
-          <Link
-            href={`/${portal}/loyalty/${c.member.id}`}
-            className="text-base font-semibold text-slate-900 hover:underline"
-          >
-            {c.member.name}
-          </Link>
-          <p className="text-sm text-slate-600">
-            {isB
-              ? `Birthday · turning ${c.years}`
-              : `Anniversary · ${c.years} year${c.years === 1 ? "" : "s"}`}
-          </p>
-        </div>
-
+      </td>
+      <td className="td whitespace-nowrap">
+        <span className="text-slate-900">{dayMonth(c.date)}</span>
+        <span className="ml-1.5 text-xs text-slate-500">
+          {today ? "Today" : c.inDays === 1 ? "Tomorrow" : `in ${c.inDays} days`}
+        </span>
+      </td>
+      <td className="td text-slate-700">
+        {isB ? `Turning ${c.years}` : `${c.years} year${c.years === 1 ? "" : "s"}`}
+      </td>
+      <td className="td" title={c.wished ? text : undefined}>
         {c.wished ? (
-          <>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200">
-                <CheckCircle2 size={15} /> Wish sent
-                {sentAt && (
-                  <span className="font-normal text-emerald-600">
-                    · {sentAt.toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit" })}
-                  </span>
-                )}
-              </span>
-              {!!c.wish?.bonus && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">
-                  <Gift size={13} /> +{c.wish.bonus} {P}
-                </span>
-              )}
-            </div>
-            <p className="celebrate-bubble relative rounded-xl rounded-tl-sm bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600 ring-1 ring-slate-100">
-              {text}
-            </p>
-          </>
+          <Badge tone="good">
+            <CheckCircle2 size={12} /> Sent
+            {sentAt && ` ${sentAt.toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit" })}`}
+          </Badge>
         ) : !c.member.optIn ? (
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-600">
-            <BellOff size={14} /> Not sent · has not agreed to messages
-          </span>
+          <Badge tone="muted">No consent</Badge>
         ) : (
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1 text-sm text-violet-700 ring-1 ring-violet-100">
-            <Clock size={14} /> Wish goes out automatically on {dayMonth(c.date)}
-          </span>
+          <Badge tone="info">Scheduled</Badge>
         )}
-      </div>
-    </div>
+      </td>
+      <td className="td text-right font-sans text-slate-700">
+        {c.wished && c.wish?.bonus ? `+${c.wish.bonus}` : <span className="text-slate-400">—</span>}
+      </td>
+    </tr>
   );
 }
 
@@ -173,6 +129,7 @@ export default function LoyaltyPage() {
     if (pending > 0) run((d) => void autoSendWishes(d));
   }, [pending, run]);
   const todays = useMemo(() => celebrations(data, 0), [data]);
+  const upcoming30 = useMemo(() => celebrations(data, 30).length, [data]);
   const today = useMemo(() => celebrations(data, 0).length, [data]);
   if (!["admin", "rep", "store", "executive"].includes(user!.role)) return <NoAccess />;
   const canEdit = user!.role !== "executive";
@@ -347,65 +304,61 @@ export default function LoyaltyPage() {
       )}
 
       {tab === "celebrations" && (
-        <div className="space-y-5">
-          {/* today at a glance */}
-          <div className="celebrate-banner relative overflow-hidden rounded-2xl p-5 sm:p-6">
-            <div className="relative flex flex-wrap items-center gap-4">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/80 text-rose-500 shadow-sm">
-                <PartyPopper size={24} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-lg font-semibold text-slate-900">
-                  {todays.length
-                    ? `${todays.length} celebration${todays.length === 1 ? "" : "s"} today`
-                    : "No celebrations today"}
-                </p>
-                <p className="text-sm text-slate-600">
-                  {todays.length
-                    ? `${todays.filter((c) => c.wished).length} wish${todays.filter((c) => c.wished).length === 1 ? "" : "es"} sent automatically · `
-                    : ""}
-                  Wishes go out by themselves on the day, with {L.settings.birthdayBonus} bonus {P} for a
-                  birthday and {L.settings.anniversaryBonus} for an anniversary.
-                </p>
+        <div className="space-y-4">
+          {/* summary bar */}
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-xl bg-white px-5 py-3.5 shadow-sm ring-1 ring-slate-200">
+            {[
+              ["Today", todays.length],
+              ["Wishes sent today", todays.filter((c) => c.wished).length],
+              ["Coming up (30 days)", upcoming30],
+            ].map(([l, v]) => (
+              <div key={l as string}>
+                <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">{l}</p>
+                <p className="text-lg font-semibold tabular-nums text-slate-900">{v}</p>
               </div>
-              <div className="flex flex-wrap gap-1.5 rounded-full bg-white/70 p-1 shadow-sm">
-                {[
-                  [0, "Today"],
-                  [7, "Next 7 days"],
-                  [30, "Next 30 days"],
-                ].map(([v, l]) => (
-                  <button
-                    key={v}
-                    className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${span === v ? "bg-violet-600 text-white shadow" : "text-slate-600 hover:bg-white"}`}
-                    onClick={() => setSpan(v as number)}
-                  >
-                    {l}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {cel.length ? (
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {cel.map((c) => (
-                <CelebrationCard
-                  key={c.member.id + c.kind}
-                  c={c}
-                  portal={portal}
-                  text={wishText(data, c)}
-                  P={P}
-                />
+            ))}
+            <div className="ml-auto inline-flex rounded-lg bg-slate-100 p-0.5 text-sm">
+              {[
+                [0, "Today"],
+                [7, "7 days"],
+                [30, "30 days"],
+              ].map(([v, l]) => (
+                <button
+                  key={v}
+                  className={`rounded-md px-3 py-1 font-medium transition ${
+                    span === v ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"
+                  }`}
+                  onClick={() => setSpan(v as number)}
+                >
+                  {l}
+                </button>
               ))}
             </div>
-          ) : (
-            <Card>
-              <div className="flex flex-col items-center gap-2 py-8 text-center">
-                <Cake size={28} className="text-violet-300" />
-                <p className="text-sm text-slate-500">No birthdays or anniversaries in this period.</p>
-              </div>
-            </Card>
-          )}
+          </div>
+          <p className="text-xs text-slate-500">
+            Wishes are sent automatically on the day to members who agreed to messages, with{" "}
+            {L.settings.birthdayBonus} bonus {P} for a birthday and {L.settings.anniversaryBonus} for an
+            anniversary.
+          </p>
+
+          <Table
+            empty={!cel.length}
+            basic={false}
+            head={
+              <tr>
+                <th className="th">Member</th>
+                <th className="th">Occasion</th>
+                <th className="th">Date</th>
+                <th className="th">Milestone</th>
+                <th className="th">Wish</th>
+                <th className="th text-right">Bonus ({P})</th>
+              </tr>
+            }
+          >
+            {cel.map((c) => (
+              <CelebrationRow key={c.member.id + c.kind} c={c} portal={portal} text={wishText(data, c)} />
+            ))}
+          </Table>
         </div>
       )}
 
