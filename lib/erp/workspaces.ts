@@ -173,7 +173,7 @@ export const WORKSPACES: Workspace[] = [
             doc("bank-transaction"),
           ]),
           hub("Tax & budgets", [
-            rep("gst-summary"),
+            rep("tax-summary"),
             rep("budget-variance"),
             doc("budget"),
             doc("tax-template"),

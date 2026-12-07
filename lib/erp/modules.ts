@@ -64,7 +64,7 @@ export const MODULES: ModuleDef[] = [
             page("Bank Reconciliation", "banking", ["admin"]),
             doc("bank-account"),
             doc("bank-transaction"),
-            rep("gst-summary"),
+            rep("tax-summary"),
             doc("tax-template"),
           ]),
           hub("Accounts & budgets", [
@@ -257,7 +257,7 @@ export const EXECUTIVE_LINKS: ModGroup[] = [
     links: [
       hub("Stock", [rep("stock-balance"), rep("stock-ageing"), rep("stock-analytics")]),
       rep("store-transfers"),
-      rep("gst-summary"),
+      rep("tax-summary"),
     ],
   },
 ];

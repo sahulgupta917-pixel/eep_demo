@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import { Download, Printer } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { REPORTS, defaultFilters, type Col, type Filter } from "@/lib/erp/reports";
@@ -32,10 +32,20 @@ function cellText(c: Col, v: unknown): string {
   return String(v);
 }
 
+/** old report addresses → current ones */
+const RENAMED_REPORTS: Record<string, string> = { "gst-summary": "tax-summary" };
+
 export default function ReportPage() {
-  const { key, portal } = useParams<{ key: string; portal: string }>();
+  const { key: rawKey, portal } = useParams<{ key: string; portal: string }>();
+  // reports that were renamed keep working at their old address (saved links, bookmarks)
+  const key = RENAMED_REPORTS[rawKey] ?? rawKey;
   const { data, user } = useStore();
   const def = REPORTS[key];
+  const router = useRouter();
+  useEffect(() => {
+    if (RENAMED_REPORTS[rawKey])
+      router.replace(`/${portal}/report/${RENAMED_REPORTS[rawKey]}${window.location.search}`);
+  }, [rawKey, portal, router]);
   const [f, setF] = useState<Record<string, string>>(() => {
     const base: Record<string, string> = { ...defaultFilters(), groupBy: def?.groupByOptions?.[0] ?? "" };
     if (typeof window !== "undefined")

@@ -987,8 +987,8 @@ const accountsPayable: ReportDef = {
   run: (d, f) => ageing(d, "Supplier", f),
 };
 
-const gstSummary: ReportDef = {
-  key: "gst-summary",
+const taxSummary: ReportDef = {
+  key: "tax-summary",
   label: "Tax Summary",
   module: "Accounting",
   roles: ["admin", "executive"],
@@ -2203,7 +2203,7 @@ export const REPORTS: Record<string, ReportDef> = Object.fromEntries(
     profitability,
     accountsReceivable,
     accountsPayable,
-    gstSummary,
+    taxSummary,
     budgetVariance,
     stockBalance,
     stockLedger,

@@ -30,9 +30,9 @@ Hover over Warehouse in the sidebar and a popup shows the three sections.
 
 **Accounting** (hover over Accounting in the sidebar)
 
-- Chart of Accounts (tree with balances), Sales Invoice (with GST), Payment Entry, Journal Entry (general entries).
+- Chart of Accounts (tree with balances), Sales Invoice (with tax), Payment Entry, Journal Entry (general entries).
 - Banking: bank accounts, bank statement lines, and bank reconciliation with auto-match.
-- Taxes: GST templates (5 / 12 / 18%, nil rated) and a GST summary report.
+- Taxes: sales and purchase tax templates (5 % and 13 %, zero rated) and a Tax Summary report.
 - Budgeting: yearly budgets per section. Each budget either warns or blocks entries that go over it.
 - Reports: General Ledger, Trial Balance, Trial Balance for Party, Profit and Loss, Cash Flow, Balance Sheet, Consolidated Statement (all three sections side by side), Profitability Analysis, Accounts Receivable and Accounts Payable (with ageing).
 
@@ -88,7 +88,7 @@ Hover over Warehouse in the sidebar and a popup shows the three sections.
 - Line and bill discounts (reps are capped by the profile), split payments, quick cash buttons with change, an 80 mm receipt to print, and holding a bill to serve the next customer.
 - Returns against any earlier bill. You can only return what's still left on it, and the refund matches what the customer actually paid.
 - Close the shift by counting the drawer. Any difference is booked to Cash Over / Short, and a Z report prints.
-- Shelf prices include GST/HST. Each bill posts sales, GST (federal) and HST (provincial), round off and cost of goods to the ledger, takes stock off the shelf, and counts towards the cashier's sales target.
+- Shelf prices include tax. Each bill posts sales, tax (federal and provincial parts), round off and cost of goods to the ledger, takes stock off the shelf, and counts towards the cashier's sales target.
 - POS Register report: by bill, day, cashier, counter, payment mode or item. Executives can see it too.
 
 **Items**: Items, Item Groups and Price Lists (Standard Selling, Wholesale, Standard Buying).
@@ -114,8 +114,8 @@ Documents follow Draft → Submitted → Cancelled. Submitting posts to the gene
 
 **Executive side** (view only)
 
-- A dashboard with revenue, profit, cash, stock value, receivables, payables and GST, plus charts by month and by section.
-- Headline reports only: P&L, Balance Sheet, Cash Flow, Consolidated, Profitability, Budget vs Actual, sales and purchase analytics, receivables, payables, stock and GST. Executives can't open or edit documents.
+- A dashboard with revenue, profit, cash, stock value, receivables, payables and tax, plus charts by month and by section.
+- Headline reports only: P&L, Balance Sheet, Cash Flow, Consolidated, Profitability, Budget vs Actual, sales and purchase analytics, receivables, payables, stock and tax. Executives can't open or edit documents.
 
 ## How the books stay right
 
@@ -348,10 +348,10 @@ Sales trends, Credit control, Cash forecast, Stock ageing, Stores and Loyalty we
 ## Everything in dollars and Canadian tax
 
 - All amounts are in Canadian dollars. Currency choices are CAD and USD.
-- Sales tax is Canadian: **GST 5 %** (federal) on basic goods, and **HST 13 %** (5 % federal + 8 % provincial) on everything else. Tax templates are Output/Input GST 5 %, Output/Input HST 13 % and Zero Rated. The two parts post to *GST Payable (federal)* and *HST Payable (provincial)*, with the matching Input Tax Credit accounts.
-- The **GST/HST Summary** report shows output tax, input tax credits (ITC) and the net to remit to the CRA.
+- Sales tax: **5 %** (federal part only) on basic goods, and **13 %** (5 % federal + 8 % provincial) on everything else. Tax templates are Sales/Purchase Tax 5 %, Sales/Purchase Tax 13 % and Zero Rated. The two parts post to *Tax Payable (federal)* and *Tax Payable (provincial)*, with the matching Input Tax Credit accounts. Everything on screen just says "tax".
+- The **Tax Summary** report shows output tax, input tax credits and the net tax to remit.
 - Payment modes are Cash, **Debit** (Interac), Card and Maple Points. Supplier payments can be by Interac e-Transfer.
-- Suppliers have a **GST/HST No.** (business number); shelf price replaces MRP on POS bills.
+- Suppliers have a **Tax Registration No.** (business number); shelf price replaces MRP on POS bills.
 - Stored data moved to `erp-data-v8`, so the sample data rebuilds once with the new tax and payment modes.
 
 ## Infographic cards

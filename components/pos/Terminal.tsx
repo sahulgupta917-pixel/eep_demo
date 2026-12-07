@@ -343,7 +343,7 @@ export default function Terminal({
                         <Tag size={11} /> {l.scheme}
                       </span>
                     )}
-                    {l.gstRate ? ` · GST ${l.gstRate}%` : ""}
+                    {l.gstRate ? ` · Tax ${l.gstRate}%` : ""}
                   </p>
                 </button>
                 <div className="flex items-center rounded-lg bg-slate-900/[0.035]">
