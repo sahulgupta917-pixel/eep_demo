@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Warehouse ERP – Client Pitch Guide</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  :root {
+    --ink: #1d2433; --body: #3d4659; --muted: #6b7489; --line: #e3e6ee;
+    --accent: #6d5bd0; --accent-soft: #f2effd; --teal: #0f8f7f; --teal-soft: #e8f7f4;
+    --amber: #b7791f; --amber-soft: #fdf6e7; --rose: #c2415d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { font-family: "Inter", sans-serif; color: var(--body); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 297mm; height: 210mm; padding: 13mm 15mm 11mm; position: relative; overflow: hidden; page-break-after: always; display: flex; flex-direction: column; }
+  .page:last-child { page-break-after: auto; }
+  .top { display: flex; justify-content: space-between; align-items: center; font-size: 8.5pt; color: var(--muted); letter-spacing: .02em; margin-bottom: 7mm; }
+  .top b { color: var(--accent); font-weight: 600; }
+  .foot { position: absolute; left: 15mm; right: 15mm; bottom: 7mm; display: flex; justify-content: space-between; font-size: 8pt; color: #9aa1b2; }
+  .kicker { font-size: 9pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 2mm; }
+  h1 { font-size: 23pt; line-height: 1.15; color: var(--ink); font-weight: 700; letter-spacing: -.01em; }
+  h2 { font-size: 12pt; color: var(--ink); font-weight: 650; margin-bottom: 2mm; }
+  p, li { font-size: 10.5pt; line-height: 1.5; }
+  .lead { font-size: 11.5pt; color: var(--body); margin-top: 2.5mm; max-width: 175mm; }
+  ul.pts { list-style: none; display: flex; flex-direction: column; gap: 2.6mm; }
+  ul.pts li { padding-left: 5.5mm; position: relative; }
+  ul.pts li::before { content: ""; position: absolute; left: 0; top: 2.2mm; width: 2.2mm; height: 2.2mm; border-radius: 50%; background: var(--accent); }
+  ul.pts li b { color: var(--ink); font-weight: 600; }
+  .say { margin-top: auto; background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 3.5mm 4.5mm; }
+  .say .lbl { font-size: 8pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 1mm; }
+  .say p { font-size: 10.5pt; color: var(--ink); font-style: italic; }
+  .shot { border-radius: 8px; border: 1px solid var(--line); box-shadow: 0 6px 22px rgba(30,36,60,.12); overflow: hidden; background: #fff; }
+  .shot img { display: block; width: 100%; }
+  .cap { font-size: 8.5pt; color: var(--muted); margin-top: 2mm; }
+  .split { display: grid; grid-template-columns: 0.82fr 2fr; gap: 9mm; flex: 1; min-height: 0; margin-top: 5mm; align-items: center; }
+  .split .txt { display: flex; flex-direction: column; min-height: 0; }
+  .split .txt .say { margin-top: 8mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4.5mm; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 4.5mm; background: #fff; }
+  .card h3 { font-size: 11pt; color: var(--ink); font-weight: 650; margin-bottom: 1.5mm; }
+  .card p { font-size: 9.5pt; }
+  .num { display: inline-grid; place-items: center; width: 7mm; height: 7mm; border-radius: 50%; background: var(--accent); color: #fff; font-size: 9pt; font-weight: 700; margin-bottom: 2mm; }
+  .tag { display: inline-block; font-size: 8pt; font-weight: 600; padding: .6mm 2.2mm; border-radius: 99px; background: var(--accent-soft); color: var(--accent); margin-bottom: 2mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  th { text-align: left; font-size: 8pt; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 2mm 3mm; border-bottom: 1.5px solid var(--line); }
+  td { padding: 2.3mm 3mm; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.45; }
+  td b { color: var(--ink); }
+  code { font-family: "Inter", sans-serif; font-weight: 600; color: var(--ink); background: #f3f4f8; padding: .2mm 1.4mm; border-radius: 4px; font-size: 9pt; }
+  /* cover */
+  .cover { background: linear-gradient(135deg, #1f1b3a 0%, #2b2560 55%, #163f4a 100%); color: #fff; padding: 0; }
+  .cover .in { display: grid; grid-template-columns: 1fr 1.25fr; height: 100%; }
+  .cover .l { padding: 22mm 14mm 16mm 18mm; display: flex; flex-direction: column; }
+  .cover .brand { display: flex; align-items: center; gap: 3mm; font-size: 10pt; color: #cfc9f5; letter-spacing: .03em; }
+  .cover .logo { width: 9mm; height: 9mm; border-radius: 2.5mm; background: linear-gradient(135deg, #b4a5fa, #f49ac1 55%, #7fdccf); display: grid; place-items: center; }
+  .cover h1 { color: #fff; font-size: 31pt; margin-top: 22mm; }
+  .cover .sub { font-size: 13pt; color: #d7d3f2; margin-top: 5mm; line-height: 1.45; max-width: 105mm; }
+  .cover .meta { margin-top: auto; font-size: 9.5pt; color: #a9a3d6; line-height: 1.7; }
+  .cover .r { position: relative; }
+  .cover .r .shot { position: absolute; left: 6mm; top: 24mm; width: 175mm; border: 0; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+  .cover .r .shot.b { left: 62mm; top: 112mm; width: 120mm; }
+  .stat { font-size: 22pt; font-weight: 700; color: var(--ink); line-height: 1; }
+  .statl { font-size: 9pt; color: var(--muted); margin-top: 1.2mm; }
+  .x4 { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6mm 9mm; flex: 1; min-height: 0; margin-top: 6mm; }
+  .xc { display: grid; grid-template-columns: 1.35fr 1fr; gap: 5mm; align-items: center; min-height: 0; }
+  .xc .shot { max-height: 66mm; }
+  .xc .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+  .xc .shot.narrow { width: 62%; justify-self: center; }
+  .xc p { font-size: 9.5pt; }
+  .step { display: grid; grid-template-columns: 14mm 1fr; gap: 3mm; padding: 2.6mm 0; border-bottom: 1px solid var(--line); }
+  .step:last-child { border-bottom: 0; }
+  .demo .step { padding: 4.2mm 0; } .demo .step p { font-size: 11.5pt; } .demo .step .t { font-size: 11pt; }
+  .qa td { font-size: 11pt; padding: 3.6mm 3mm; }
+  .close .card { padding: 6.5mm; } .close .card p { font-size: 11pt; } .close .card h3 { font-size: 12.5pt; }
+  .step .t { font-size: 9pt; font-weight: 700; color: var(--accent); padding-top: .4mm; }
+  .step p { font-size: 10pt; }
+  .step b { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- 1 COVER -->
+<section class="page cover">
+  <div class="in">
+    <div class="l">
+      <div class="brand"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/></svg></span> Sharma Warehousing Pvt Ltd</div>
+      <h1>Warehouse ERP<br>Client Pitch Guide</h1>
+      <p class="sub">The key points to cover, what to show on screen, and what to say: one system for stock, buying, selling, stores, money and customers.</p>
+      <div class="meta">Internal guide for the sales conversation<br>Built from the working demo · December 2026</div>
+    </div>
+    <div class="r">
+      <div class="shot"><img src="screenshots/dashboard.jpg"></div>
+      <div class="shot b"><img src="screenshots/cash_forecast.jpg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 PITCH IN 60 SECONDS + AGENDA -->
+<section class="page">
+  <div class="top"><span><b>Warehouse ERP</b> · Client pitch guide</span><span>Start here</span></div>
+  <div class="kicker">The pitch in 60 seconds</div>
+  <h1>One place to run the whole warehouse</h1>
+  <p class="lead">Most warehouse businesses juggle spreadsheets, a separate till, a separate accounting tool and a lot of phone calls. This ERP brings stock, buying, selling, store deliveries, cash and customer loyalty into one system, with a live dashboard for the owner and simple screens for the staff on the floor.</p>
+  <div class="grid4" style="margin-top:8mm">
+    <div class="card"><div class="stat">3</div><div class="statl">warehouse sections in one system: Grocery, Bright Idea (lighting), Raw Material</div></div>
+    <div class="card"><div class="stat">8</div><div class="statl">stores supplied and tracked, each with its own stock, sales and counter</div></div>
+    <div class="card"><div class="stat">24</div><div class="statl">ready-made reports, from Profit &amp; Loss to Tax Summary, each one click from a full view</div></div>
+    <div class="card"><div class="stat">4</div><div class="statl">roles with their own screens: admin, floor rep, executive (view only), store manager</div></div>
+  </div>
+  <div class="grid2" style="margin-top:8mm; flex:1">
+    <div>
+      <h2>Suggested agenda (20 minutes)</h2>
+      <div class="step"><span class="t">2 min</span><p><b>Their pain.</b> Ask how they track stock, expiry and cash today.</p></div>
+      <div class="step"><span class="t">3 min</span><p><b>The big picture.</b> Dashboard and the four roles.</p></div>
+      <div class="step"><span class="t">10 min</span><p><b>Live demo.</b> Follow the script on page 13.</p></div>
+      <div class="step"><span class="t">5 min</span><p><b>Questions and next step.</b> Use pages 14 and 15.</p></div>
+    </div>
+    <div>
+      <h2>Three messages to land</h2>
+      <ul class="pts">
+        <li><b>Less waste.</b> Expiring stock and low stock are flagged before they cost money.</li>
+        <li><b>No surprises on cash.</b> A 13-week cash flow forecast and credit control show what is coming in and going out.</li>
+        <li><b>Control without micromanaging.</b> Approvals, rep targets and suspicious-activity flags keep the team honest.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Warehouse ERP · Client pitch guide</span><span>2</span></div>
+</section>
+
+<!-- 3 PROBLEMS -> OUTCOMES -->
+<section class="page">
+  <div class="top"><span><b>Warehouse ERP</b> · Client pitch guide</span><span>Why it matters</span></div>
+  <div class="kicker">Open with their problems</div>
+  <h1>The problems we solve</h1>
+  <p class="lead">Ask about these first. When the client recognises a problem, show the screen that fixes it.</p>
+  <table style="margin-top:7mm">
+    <thead><tr><th style="width:30%">What the client lives with</th><th style="width:42%">What the ERP does</th><th>Screen to show</th></tr></thead>
+    <tbody>
+      <tr><td><b>Stock written off</b> because it expired on the shelf</td><td>Every item carries an expiry date; items expiring soon are flagged in red on the dashboard and in the warehouse view.</td><td>Warehouse › Grocery › View: Expiring</td></tr>
+      <tr><td><b>Running out</b> of fast sellers, or over-ordering slow ones</td><td>Re-order levels per item, a "Buy stock" list with suggested quantities, and purchase orders raised in a few clicks.</td><td>Buy stock · Purchase orders</td></tr>
+      <tr><td><b>No idea where cash will be</b> next month</td><td>A 13-week cash flow forecast from real invoices and bills, plus credit control for customers over their limit.</td><td>Executive › Cash flow forecast · Credit control</td></tr>
+      <tr><td><b>Month-end and tax</b> take days in spreadsheets</td><td>Every sale and bill posts to the ledger automatically. Profit &amp; Loss, Balance Sheet and Tax Summary are always up to date.</td><td>Reports · Tax Summary</td></tr>
+      <tr><td><b>Stores and deliveries</b> tracked by phone</td><td>Store transfers move through Requested › Approved › Packed › In transit › Delivered, with each store's stock and sales.</td><td>Stores &amp; dispatch</td></tr>
+      <tr><td><b>Staff mistakes or misuse</b> go unnoticed</td><td>Large adjustments need admin approval; unusual stock movements are flagged as suspicious activity.</td><td>Action Centre · Approvals</td></tr>
+      <tr><td><b>Customers don't come back</b></td><td>A loyalty programme with points, tiers and automatic birthday and anniversary wishes.</td><td>Loyalty &amp; rewards</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>Warehouse ERP · Client pitch guide</span><span>3</span></div>
+</section>
+
+<!-- 4 DASHBOARD -->
+<section class="page">
+  <div class="top"><span><b>Warehouse ERP</b> · Client pitch guide</span><span>Feature 1 of 9</span></div>
+  <div class="kicker">The owner's first screen</div>
+  <h1>Dashboard &amp; Action Centre</h1>
+  <div class="split">
+    <div class="txt">
+      <ul class="pts">
+        <li><b>Today at a glance:</b> sales, purchases, stock value and stock going to stores, with this month against target.</li>
+        <li><b>Cash flow and sales trends</b> side by side, each with a "Full report" button. Hover to preview, click to open in a new tab.</li>
+        <li><b>Action Centre</b> collects everything waiting: approvals, low stock, expiring items, overdue deliveries.</li>
+        <li>Filter by period (this month, quarter, year) and by section or store.</li>
+      </ul>
+      <div class="say"><div class="lbl">Say this</div><p>"Every morning you open one screen and know exactly what needs you: nothing hides in a spreadsheet."</p></div>
+    </div>
+    <div><div class="shot"><img src="screenshots/dashboard.jpg"></div><p class="cap">Admin dashboard with live figures and target gauges</p></div>
+  </div>
+  <div class="foot"><span>Warehouse ERP · Client pitch guide</span><span>4</span></div>
+</section>
+
+<!-- 5 WAREHOUSE -->
+<section class="page">
+  <div class="top"><span><b>Warehouse ERP</b> · Client pitch guide</span><span>Feature 2 of 9</span></div>
+  <div class="kicker">Stock control</div>
+  <h1>Warehouse: three sections, one view</h1>
+  <div class="split">
+    <div class="txt">
+      <ul class="pts">
+        <li><b>Grocery:</b> back-store and shelf stock, expiry dates, re-order levels and a backlog of tasks per item.</li>
+        <li><b>Bright Idea:</b> lighting and electrical products with minimum quantities.</li>
+        <li><b>Raw Material:</b> imports and exports by the kilogram, with shelf life and shipments.</li>
+        <li>One <b>View</b> menu switches between All items, On the shelf, Expiring, To order, Backlog and Suspicious activity. A red dot flags what needs attention.</li>
+        <li>Barcode labels, stock counts and approvals for big adjustments.</li>
+      </ul>
+      <div class="say"><div class="lbl">Say this</div><p>"You'll see what is about to expire this week, not after it's gone off."</p></div>
+    </div>
+    <div><div class="shot"><img src="screenshots/grocery.jpg"></div><p class="cap">Grocery inventory: back-store, shelf and total quantity, status and expiry</p></div>
+  </div>
+  <div class="foot"><span>Warehouse ERP · Client pitch guide</span><span>5</span></div>
+</section>
+
+<!-- 6 BUYING -->
+<section class="page">
+  <div class="top"><span><b>Warehouse ERP</b> · Client pitch guide</span><span>Feature 3 of 9</span></div>
+  <div class="kicker">Buying</div>
+  <h1>Purchase orders &amp; suppliers</h1>
+  <div class="split">
+    <div class="txt">
+      <ul class="pts">
+        <li><b>Raise a purchase order</b> straight from the "Buy stock" list, already filled with what is low.</li>
+        <li>Track every order: draft, ordered, part delivered, delivered. <b>Overdue deliveries</b> are highlighted.</li>
+        <li><b>Supplier records</b> with contacts, payment terms, delivery performance, price history and accounts payable.</li>
+        <li>Receiving goods updates stock and the ledger automatically.</li>
+      </ul>
+      <div class="say"><div class="lbl">Say this</div><p>"You'll know which supplier is late, how late, and how much you owe them, without a single phone call."</p></div>
+    </div>
+    <div><div class="shot"><img src="screenshots/purchase_orders.jpg"></div><p class="cap">Purchase orders: open orders, value on order and overdue deliveries</p></div>
+  </div>
+  <div class="foot"><span>Warehouse ERP · Client pitch guide</span><span>6</span></div>
+</section>
+
+<!-- 7 SELLING: POS + STORES -->
+<section class="page">
+  <div class="top"><span><b>Warehouse ERP</b> · Client pitch guide</span><span>Feature 4 of 9</span></div>
+  <div class="kicker">Selling</div>
+  <h1>Point of sale &amp; stores</h1>
+  <div class="split">
+    <div class="txt">
+      <ul class="pts">
+        <li><b>Counter till (POS):</b> open a shift, tap products, take cash, debit or card. Tax is worked out automatically and stock leaves the shelf as you sell.</li>
+        <li>Shift close counts the drawer and shows any difference.</li>
+        <li><b>Stores &amp; dispatch:</b> 8 stores request stock; the admin approves, the warehouse packs, ships and tracks each transfer until it is delivered.</li>
+        <li>Each store has its own stock, sales and accounts; store managers see only their store.</li>
+      </ul>
+      <div class="say"><div class="lbl">Say this</div><p>"Every sale at every counter lands in the same books instantly. No end-of-day re-typing."</p></div>
+    </div>
+    <div><div class="shot"><img src="screenshots/pos.jpg"></div><p class="cap">POS terminal with an open shift and items in the cart</p></div>
+  </div>
+  <div class="foot"><span>Warehouse ERP · Client pitch guide</span><span>7</span></div>
+</section>
+
+<!-- 8 MONEY: CASH FLOW + CREDIT -->
+<section class="page">
+  <div class="top"><span><b>Warehouse ERP</b> · Client pitch guide</span><span>Feature 5 of 9</span></div>
+  <div class="kicker">Money</div>
+  <h1>Cash flow forecast &amp; credit control</h1>
+  <div class="split">
+    <div class="txt">
+      <ul class="pts">
+        <li><b>13-week cash flow forecast</b> built from real invoices, bills and purchase orders by due date.</li>
+        <li>Shows cash inflows, cash outflows and the projected closing balance, including the lowest point ahead.</li>
+        <li><b>Credit control:</b> customer balances against credit limits, with overdue and over-limit accounts flagged.</li>
+        <li>Accounts receivable and accounts payable, aged by days overdue.</li>
+      </ul>
+      <div class="say"><div class="lbl">Say this</div><p>"You'll see a cash crunch weeks before it happens, and exactly which customers to chase."</p></div>
+    </div>
+    <div><div class="shot"><img src="screenshots/cash_forecast.jpg"></div><p class="cap">Cash flow forecast: this week, this month and the next 13 weeks</p></div>
+  </div>
+  <div class="foot"><span>Warehouse ERP · Client pitch guide</span><span>8</span></div>
+</section>
+
+<!-- 9 REPORTS & TAX -->
+<section class="page">
+  <div class="top"><span><b>Warehouse ERP</b> · Client pitch guide</span><span>Feature 6 of 9</span></div>
+  <div class="kicker">Reports &amp; tax</div>
+  <h1>Accounts that keep themselves</h1>
+  <div class="grid2" style="margin-top:6mm; flex:1; min-height:0">
+    <div style="display:flex; flex-direction:column">
+      <div class="shot"><img src="screenshots/tax_summary.jpg"></div><p class="cap">Tax Summary: output tax, input tax credit and net tax payable by month</p>
+      <ul class="pts" style="margin-top:5mm">
+        <li><b>24 reports:</b> Profit &amp; Loss, Balance Sheet, Cash Flow, General Ledger, Sales Register, receivables and payables ageing, stock balance and more.</li>
+        <li><b>Tax Summary</b> shows the net tax to remit each month.</li>
+      </ul>
+    </div>
+    <div style="display:flex; flex-direction:column">
+      <div class="shot"><img src="screenshots/full_report_peek.jpg"></div><p class="cap">Hovering "Full view" shows a live preview; clicking opens the report in a new tab</p>
+      <ul class="pts" style="margin-top:5mm">
+        <li>Every table has a <b>full report</b> in its own tab, a CSV download and print.</li>
+        <li>Filters carry over, so the report shows exactly what was on screen.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Warehouse ERP · Client pitch guide</span><span>9</span></div>
+</section>
+
+<!-- 10 EXECUTIVE -->
+<section class="page">
+  <div class="top"><span><b>Warehouse ERP</b> · Client pitch guide</span><span>Feature 7 of 9</span></div>
+  <div class="kicker">For the owner and partners</div>
+  <h1>Executive overview</h1>
+  <div class="split">
+    <div class="txt">
+      <ul class="pts">
+        <li>A <b>view-only login</b> for owners, partners or investors. They see everything and can change nothing.</li>
+        <li>Revenue, net profit, cash and bank, stock value, receivables, payables and tax payable on one page.</li>
+        <li>Income, expenses and profit by month; receivables ageing; the cash flow forecast.</li>
+        <li>Financial statements, sales and purchasing, and stock and tax reports, one click away.</li>
+      </ul>
+      <div class="say"><div class="lbl">Say this</div><p>"Your partners can check the numbers whenever they like, from their own login, without asking you for a spreadsheet."</p></div>
+    </div>
+    <div><div class="shot"><img src="screenshots/exec_portal.jpg"></div><p class="cap">Executive portal (view only)</p></div>
+  </div>
+  <div class="foot"><span>Warehouse ERP · Client pitch guide</span><span>10</span></div>
+</section>
+
+<!-- 11 LOYALTY -->
+<section class="page">
+  <div class="top"><span><b>Warehouse ERP</b> · Client pitch guide</span><span>Feature 8 of 9</span></div>
+  <div class="kicker">Customers</div>
+  <h1>Loyalty &amp; rewards</h1>
+  <div class="split">
+    <div class="txt">
+      <ul class="pts">
+        <li><b>Members, points and tiers</b> (Silver, Gold, Platinum by yearly spend). Points are earned and redeemed at the till.</li>
+        <li><b>Birthday and anniversary wishes</b> are recorded automatically on the day, with bonus points, for members who agreed to messages.</li>
+        <li>Member history, programme rules and an activity log.</li>
+      </ul>
+      <div class="say"><div class="lbl">Say this</div><p>"Your regulars feel remembered, and you don't have to remember anything."</p></div>
+    </div>
+    <div><div class="shot"><img src="screenshots/loyalty_wishes.jpg"></div><p class="cap">Birthdays and anniversaries: wish status and bonus points</p></div>
+  </div>
+  <div class="foot"><span>Warehouse ERP · Client pitch guide</span><span>11</span></div>
+</section>
+
+<!-- 12 TEAM + AI + ANYWHERE -->
+<section class="page">
+  <div class="top"><span><b>Warehouse ERP</b> · Client pitch guide</span><span>Feature 9 of 9</span></div>
+  <div class="kicker">People and extras</div>
+  <h1>Team control, Ask AI, and use it anywhere</h1>
+  <div class="x4">
+    <div class="xc"><div class="shot"><img src="screenshots/rep_targets.jpg"></div>
+      <div><h2>Users &amp; rep targets</h2><p>Create rep accounts, choose their sections, and set monthly sales and weekly task targets. Track each rep against them on Rep targets.</p></div></div>
+    <div class="xc"><div class="shot narrow"><img src="screenshots/ask_ai_panel.jpg"></div>
+      <div><h2>Ask AI assistant</h2><p>Ask in plain words, such as "latest purchase order", "which customers have the largest balances" or "what needs my approval". The answer comes from live data, with a link to open it. Shortcut: Ctrl+J.</p></div></div>
+    <div class="xc"><div class="shot"><img src="screenshots/dashboard_dark.jpg"></div>
+      <div><h2>Soft dark mode</h2><p>A calm dark theme for long days and evening shifts, switchable per person.</p></div></div>
+    <div class="xc"><div class="shot narrow"><img src="screenshots/phone_rep_small.jpg"></div>
+      <div><h2>Phone and tablet</h2><p>Works in any browser on desktop, tablet or phone. Floor reps check re-orders and expiring stock right from their phone.</p></div></div>
+  </div>
+  <div class="foot"><span>Warehouse ERP · Client pitch guide</span><span>12</span></div>
+</section>
+
+<!-- 13 DEMO SCRIPT -->
+<section class="page">
+  <div class="top"><span><b>Warehouse ERP</b> · Client pitch guide</span><span>Live demo</span></div>
+  <div class="kicker">10-minute demo script</div>
+  <h1>Show, don't tell</h1>
+  <div class="grid2 demo" style="margin-top:7mm; gap:12mm">
+    <div>
+      <div class="step"><span class="t">1</span><p><b>Sign in as admin</b> (<code>admin@erp.com</code> / <code>admin123</code>). Walk the dashboard: sales against target, cash flow, sales trends.</p></div>
+      <div class="step"><span class="t">2</span><p><b>Open Action Centre.</b> Show what needs approval and what's flagged.</p></div>
+      <div class="step"><span class="t">3</span><p><b>Warehouse › Grocery.</b> Switch the View to <i>Expiring</i>, then <i>To order</i>.</p></div>
+      <div class="step"><span class="t">4</span><p><b>Buy stock › raise a purchase order.</b> Then show the overdue deliveries on Purchase orders.</p></div>
+      <div class="step"><span class="t">5</span><p><b>Point of sale.</b> Open a shift, ring up two items, take payment. Show that stock dropped.</p></div>
+    </div>
+    <div>
+      <div class="step"><span class="t">6</span><p><b>Executive › Cash flow forecast.</b> Point at the lowest balance ahead.</p></div>
+      <div class="step"><span class="t">7</span><p><b>Reports › Profit &amp; Loss and Tax Summary.</b> Hover "Full report" to preview, click to open in a new tab.</p></div>
+      <div class="step"><span class="t">8</span><p><b>Loyalty.</b> Show today's birthday wishes with bonus points.</p></div>
+      <div class="step"><span class="t">9</span><p><b>Ask AI</b> (Ctrl+J): "Which purchase orders are overdue?"</p></div>
+      <div class="step"><span class="t">10</span><p><b>Switch login</b> to executive (<code>exec@erp.com</code> / <code>exec123</code>) or rep (<code>rep@erp.com</code> / <code>rep123</code>) to show each role's own screens.</p></div>
+    </div>
+  </div>
+  <div class="say" style="margin-top:7mm"><div class="lbl">Tip</div><p>Rehearse once the day before. Let the client drive for a minute: ask them to find "what expires this week" themselves.</p></div>
+  <div class="foot"><span>Warehouse ERP · Client pitch guide</span><span>13</span></div>
+</section>
+
+<!-- 14 QUESTIONS -->
+<section class="page">
+  <div class="top"><span><b>Warehouse ERP</b> · Client pitch guide</span><span>Questions</span></div>
+  <div class="kicker">Be ready for these</div>
+  <h1>Questions clients ask, and honest answers</h1>
+  <table class="qa" style="margin-top:7mm">
+    <thead><tr><th style="width:30%">Question</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td><b>Where is our data stored?</b></td><td>In this demo, data is kept in the browser so it runs with no setup. For go-live we connect it to a secure server database (the full database design of 102 tables is already prepared), with daily backups.</td></tr>
+      <tr><td><b>Can we bring in our existing data?</b></td><td>Yes. Items, suppliers, customers and opening balances can be imported from spreadsheets during setup.</td></tr>
+      <tr><td><b>How long to learn?</b></td><td>Floor staff see only their sections and simple screens; most are comfortable after one short training session.</td></tr>
+      <tr><td><b>Who can see or change what?</b></td><td>Four roles: admin (everything), rep (their sections), store manager (their store), executive (view only). Big adjustments need admin approval.</td></tr>
+      <tr><td><b>Does it handle our sales tax?</b></td><td>Yes. Tax is calculated on every sale and bill, posted to the right accounts, and summarised monthly in the Tax Summary report.</td></tr>
+      <tr><td><b>Is the AI real? Are wishes really sent?</b></td><td>Ask AI answers from live business data for a set of common questions. Wishes are recorded with bonus points; sending by WhatsApp or SMS is added when a messaging service is connected.</td></tr>
+      <tr><td><b>Can it be changed for us?</b></td><td>Yes. Names, sections, reports and screens are all adjustable, as this demo shows.</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>Warehouse ERP · Client pitch guide</span><span>14</span></div>
+</section>
+
+<!-- 15 CLOSE -->
+<section class="page close">
+  <div class="top"><span><b>Warehouse ERP</b> · Client pitch guide</span><span>Close</span></div>
+  <div class="kicker">Ask for the next step</div>
+  <h1>Close the meeting with a clear next step</h1>
+  <p class="lead">Summarise the three messages (less waste, no surprises on cash, control without micromanaging), then propose a concrete next step.</p>
+  <div class="grid3" style="margin-top:10mm">
+    <div class="card"><span class="num">1</span><h3>Trial with their data</h3><p>Load a sample of their items, suppliers and customers so they see their own business in the system.</p></div>
+    <div class="card"><span class="num">2</span><h3>Agree the setup</h3><p>Confirm sections, stores, users and roles, which reports they need first, and their tax setup.</p></div>
+    <div class="card"><span class="num">3</span><h3>Go live in stages</h3><p>Start with the warehouse and buying, then add the tills, stores and loyalty once the team is comfortable.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:10mm">
+    <div class="card" style="background:var(--teal-soft); border-color:#c9ece5">
+      <h3>Leave behind</h3>
+      <p>This guide, a link to the demo, and the logins for each role, so the client can explore on their own after the meeting.</p>
+    </div>
+    <div class="card" style="background:var(--amber-soft); border-color:#f3e2bd">
+      <h3>Don't promise in the room</h3>
+      <p>Exact go-live dates, pricing, or integrations (bank feeds, messaging, e-commerce) before the setup is agreed. Note them and follow up.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Warehouse ERP · Client pitch guide</span><span>15</span></div>
+</section>
+
+</body>
+</html>
