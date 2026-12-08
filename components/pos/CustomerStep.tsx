@@ -1,14 +1,13 @@
 "use client";
 
-// Cashier portal home: find a customer by phone number (or name), see everything about them
-// (Maple Points, tier, birthday, anniversary, purchases, points history), update their details,
-// or add a new customer in a few seconds.
+// First step of every sale at the till: find the customer by phone number (or name) and see
+// everything about them (Maple Points, tier, birthday, anniversary, purchases, points history).
+// A number nobody has opens the new-customer popup. Then on to billing and payment.
 
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
+  ArrowRight,
   Cake,
   CalendarHeart,
   Gift,
@@ -17,7 +16,7 @@ import {
   Pencil,
   Phone,
   Search,
-  ShoppingCart,
+  UserX,
   Sparkles,
   X,
 } from "lucide-react";
@@ -37,10 +36,9 @@ import {
   type LoyaltyMember,
 } from "@/lib/erp/loyalty";
 import { getRec } from "@/lib/erp/ledger";
-import { storeOfUser } from "@/lib/erp/stores";
 import { whenLabel } from "@/lib/erp/cashier";
 import { fmtDate, fmtMoney, fmtNum } from "@/lib/utils";
-import { Badge, Card, Modal, PageHeader, Table } from "@/components/ui";
+import { Badge, Card, Modal, Table } from "@/components/ui";
 import MemberForm, { blankMember, type MemberInput } from "@/components/loyalty/MemberForm";
 
 const KIND_LABEL: Record<string, string> = {
@@ -67,12 +65,20 @@ const prettyPhone = (p: string) => {
   return k.length === 10 ? `(${k.slice(0, 3)}) ${k.slice(3, 6)}-${k.slice(6)}` : p;
 };
 
-export default function CustomerDesk() {
+export default function CustomerStep({
+  storeId,
+  onStart,
+  onWalkIn,
+}: {
+  /** the counter's store: new customers join here */
+  storeId?: string;
+  /** go on to billing for this customer */
+  onStart: (memberId: string) => void;
+  /** bill without a customer */
+  onWalkIn: () => void;
+}) {
   const { data, user, run } = useStore();
-  const router = useRouter();
-  const params = useSearchParams();
-  const selectedId = params.get("m") ?? "";
-  const store = storeOfUser(data, user!);
+  const [selectedId, setSelectedId] = useState("");
   const P = pointsLabel(data);
   const S = loyaltySettings(data);
 
@@ -92,13 +98,13 @@ export default function CustomerDesk() {
   const open = (id: string) => {
     setMode("view");
     setErr(null);
-    router.replace(`?m=${id}`, { scroll: false });
+    setSelectedId(id);
   };
   const close = () => {
     setMode("view");
     setErr(null);
     setQ("");
-    router.replace("?", { scroll: false });
+    setSelectedId("");
     setTimeout(() => searchRef.current?.focus(), 50);
   };
   const say = (t: string) => {
@@ -140,11 +146,7 @@ export default function CustomerDesk() {
   const save = (f: MemberInput, isNew: boolean) => {
     let result: ReturnType<typeof saveMember> | undefined;
     run((d) => {
-      result = saveMember(
-        d,
-        { ...f, storeId: isNew ? user!.storeId : f.id ? undefined : user!.storeId },
-        user!.name,
-      );
+      result = saveMember(d, { ...f, storeId: isNew ? (storeId ?? user!.storeId) : undefined }, user!.name);
     });
     if (!result || "error" in result)
       return setErr(result && "error" in result ? result.error : "Could not save");
@@ -163,15 +165,23 @@ export default function CustomerDesk() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Customer desk"
-        subtitle={`Look up a customer by phone number to see their ${P}, birthday and purchases, or add a new one.${store ? ` · ${store.storeName}` : user!.role === "admin" ? " · All stores" : ""}`}
-        actions={
-          <Link href={`/${user!.role}/pos`} className="btn-primary">
-            <ShoppingCart size={16} /> Point of Sale
-          </Link>
-        }
-      />
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-violet-600">
+            Step 1 of 2 · Customer
+          </p>
+          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-slate-900">
+            Who is the customer?
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Enter their phone number to see their {P}, birthday and past purchases. Billing and payment come
+            next.
+          </p>
+        </div>
+        <button type="button" className="btn-ghost" onClick={onWalkIn}>
+          <UserX size={16} /> Walk-in, no details
+        </button>
+      </div>
 
       {flash && (
         <div
@@ -210,7 +220,7 @@ export default function CustomerDesk() {
           P={P}
           onEdit={() => setMode("edit")}
           onClose={close}
-          posHref={`/${user!.role}/pos`}
+          onStart={() => onStart(selected.id)}
         />
       ) : (
         <div className="grid gap-6 lg:grid-cols-3">
@@ -358,13 +368,13 @@ function CustomerProfile({
   P,
   onEdit,
   onClose,
-  posHref,
+  onStart,
 }: {
   m: LoyaltyMember;
   P: string;
   onEdit: () => void;
   onClose: () => void;
-  posHref: string;
+  onStart: () => void;
 }) {
   const { data } = useStore();
   const S = loyaltySettings(data);
@@ -434,9 +444,9 @@ function CustomerProfile({
           <button type="button" className="btn-ghost" onClick={onEdit}>
             <Pencil size={15} /> Edit details
           </button>
-          <Link href={posHref} className="btn-primary">
-            <ShoppingCart size={15} /> Start a sale
-          </Link>
+          <button type="button" autoFocus className="btn-primary" onClick={onStart}>
+            Continue to billing <ArrowRight size={15} />
+          </button>
         </div>
       </div>
 

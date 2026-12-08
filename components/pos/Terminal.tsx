@@ -18,6 +18,7 @@ import {
   X,
   Tag,
   MessageCircle,
+  UserRound,
 } from "lucide-react";
 import type { Rec } from "@/lib/erp/types";
 import { useStore } from "@/lib/store";
@@ -51,6 +52,7 @@ import MemberPicker from "./MemberPicker";
 import { loyaltySettings, member, pointsLabel, redeemLimit } from "@/lib/erp/loyalty";
 import BillsModal from "./BillsModal";
 import CloseShiftModal from "./CloseShiftModal";
+import CustomerStep from "./CustomerStep";
 
 const OTHER = "__other__";
 
@@ -87,6 +89,8 @@ export default function Terminal({
   const sheetRef = useRef(false);
   sheetRef.current = sheet;
   const [holdNote, setHoldNote] = useState<string | null>(null);
+  // every sale starts by finding the customer, then billing and payment
+  const [stage, setStage] = useState<"customer" | "sale">("customer");
   const search = useRef<HTMLInputElement>(null);
 
   const items = useMemo(() => posItems(data, prof), [data, prof]);
@@ -186,6 +190,7 @@ export default function Terminal({
     setReturnMax({});
     setEditing(null);
     setSheet(false);
+    setStage("customer");
   };
 
   const clear = () => {
@@ -230,6 +235,7 @@ export default function Terminal({
       returnAgainst: name,
     });
     setBills(null);
+    setStage("sale");
     say(`Returning from ${name}. Lower the quantities to what's coming back.`, "ok");
   };
 
@@ -522,6 +528,18 @@ export default function Terminal({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {stage === "sale" && !cart.isReturn && (
+            <button
+              className="btn-ghost px-3 py-1.5"
+              onClick={() => setStage("customer")}
+              title="Change the customer on this bill"
+            >
+              <UserRound size={16} />
+              <span className="max-w-[9rem] truncate">
+                {cart.member ? (member(data, cart.member)?.name ?? "Customer") : "Walk-in"}
+              </span>
+            </button>
+          )}
           <button className="btn-ghost px-3 py-1.5" onClick={() => setBills("shift")}>
             <ReceiptIcon size={16} /> Bills
           </button>
@@ -548,111 +566,131 @@ export default function Terminal({
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px]">
-        {/* items */}
-        <div className="min-w-0 space-y-3">
-          <div className="flex gap-2">
-            <div className="relative flex-1">
-              <Search size={16} className="absolute left-3 top-3 text-slate-400" />
-              <input
-                ref={search}
-                autoFocus
-                className="input py-2.5 pl-9"
-                placeholder="Search or scan barcode  (F2)"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key !== "Enter") return;
-                  if (onCode(q)) setQ("");
-                  else if (shown.length === 1) {
-                    add(shown[0]);
-                    setQ("");
-                  } else if (q.trim()) say(`No item with code “${q.trim()}”`);
-                }}
-              />
-            </div>
-            <button className="btn-ghost px-3" onClick={() => setScan(true)} aria-label="Scan with camera">
-              <Camera size={18} />
-            </button>
-          </div>
-          <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-            {groups.map((g) => (
-              <button
-                key={g}
-                onClick={() => setGroup(g)}
-                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition ${
-                  group === g
-                    ? "bg-ink-900 text-white"
-                    : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
-                }`}
-              >
-                {g}
-              </button>
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-            {shown.map((i) => {
-              const n = inCart.get(i.code) ?? 0;
-              const left = i.stock - n;
-              const out = i.stock <= 0;
-              return (
+      {stage === "customer" ? (
+        <CustomerStep
+          storeId={prof.storeId as string | undefined}
+          onStart={(id) => {
+            setCart((c) => ({ ...c, member: id }));
+            setStage("sale");
+          }}
+          onWalkIn={() => {
+            setCart((c) => ({ ...c, member: undefined }));
+            setStage("sale");
+          }}
+        />
+      ) : (
+        <>
+          <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px]">
+            {/* items */}
+            <div className="min-w-0 space-y-3">
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search size={16} className="absolute left-3 top-3 text-slate-400" />
+                  <input
+                    ref={search}
+                    autoFocus
+                    className="input py-2.5 pl-9"
+                    placeholder="Search or scan barcode  (F2)"
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key !== "Enter") return;
+                      if (onCode(q)) setQ("");
+                      else if (shown.length === 1) {
+                        add(shown[0]);
+                        setQ("");
+                      } else if (q.trim()) say(`No item with code “${q.trim()}”`);
+                    }}
+                  />
+                </div>
                 <button
-                  key={i.code}
-                  onClick={() => add(i)}
-                  disabled={out || cart.isReturn}
-                  className={`relative flex min-h-[104px] flex-col rounded-xl border bg-white p-3 text-left transition ${
-                    n
-                      ? "border-emerald-500 ring-2 ring-emerald-100"
-                      : "border-slate-200 hover:border-slate-300 hover:shadow-sm"
-                  } disabled:cursor-not-allowed disabled:opacity-50`}
+                  className="btn-ghost px-3"
+                  onClick={() => setScan(true)}
+                  aria-label="Scan with camera"
                 >
-                  {n > 0 && (
-                    <span className="absolute right-2 top-2 grid h-6 min-w-6 place-items-center rounded-full bg-emerald-600 px-1.5 text-xs font-semibold text-white">
-                      {n}
-                    </span>
-                  )}
-                  <span
-                    className="line-clamp-3 break-words pr-6 text-sm font-medium leading-snug"
-                    title={i.name}
-                  >
-                    {i.name}
-                  </span>
-                  <span className="mt-0.5 text-[11px] text-slate-400">{i.code}</span>
-                  <span className="mt-auto flex items-end justify-between gap-2 pt-2">
-                    <span className="font-semibold tabular-nums">{rs(i.price)}</span>
-                    <span
-                      className={`text-[11px] ${out ? "font-medium text-red-600" : left <= 5 ? "text-amber-700" : "text-slate-500"}`}
-                    >
-                      {out ? "Out" : `${left} ${i.uom}`}
-                    </span>
-                  </span>
+                  <Camera size={18} />
                 </button>
-              );
-            })}
+              </div>
+              <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+                {groups.map((g) => (
+                  <button
+                    key={g}
+                    onClick={() => setGroup(g)}
+                    className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition ${
+                      group === g
+                        ? "bg-ink-900 text-white"
+                        : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+                    }`}
+                  >
+                    {g}
+                  </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                {shown.map((i) => {
+                  const n = inCart.get(i.code) ?? 0;
+                  const left = i.stock - n;
+                  const out = i.stock <= 0;
+                  return (
+                    <button
+                      key={i.code}
+                      onClick={() => add(i)}
+                      disabled={out || cart.isReturn}
+                      className={`relative flex min-h-[104px] flex-col rounded-xl border bg-white p-3 text-left transition ${
+                        n
+                          ? "border-emerald-500 ring-2 ring-emerald-100"
+                          : "border-slate-200 hover:border-slate-300 hover:shadow-sm"
+                      } disabled:cursor-not-allowed disabled:opacity-50`}
+                    >
+                      {n > 0 && (
+                        <span className="absolute right-2 top-2 grid h-6 min-w-6 place-items-center rounded-full bg-emerald-600 px-1.5 text-xs font-semibold text-white">
+                          {n}
+                        </span>
+                      )}
+                      <span
+                        className="line-clamp-3 break-words pr-6 text-sm font-medium leading-snug"
+                        title={i.name}
+                      >
+                        {i.name}
+                      </span>
+                      <span className="mt-0.5 text-[11px] text-slate-400">{i.code}</span>
+                      <span className="mt-auto flex items-end justify-between gap-2 pt-2">
+                        <span className="font-semibold tabular-nums">{rs(i.price)}</span>
+                        <span
+                          className={`text-[11px] ${out ? "font-medium text-red-600" : left <= 5 ? "text-amber-700" : "text-slate-500"}`}
+                        >
+                          {out ? "Out" : `${left} ${i.uom}`}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              {!shown.length && <p className="py-10 text-center text-sm text-slate-500">No items match.</p>}
+            </div>
+
+            {/* cart (tablet and up) */}
+            <div className="panel sticky top-[72px] hidden h-[calc(100vh-180px)] min-h-[460px] overflow-hidden md:block">
+              {cartPanel}
+            </div>
           </div>
-          {!shown.length && <p className="py-10 text-center text-sm text-slate-500">No items match.</p>}
-        </div>
 
-        {/* cart (tablet and up) */}
-        <div className="panel sticky top-[72px] hidden h-[calc(100vh-180px)] min-h-[460px] overflow-hidden md:block">
-          {cartPanel}
-        </div>
-      </div>
-
-      {/* phone: cart bar + sheet */}
-      <button
-        className={`no-print fixed inset-x-3 z-30 flex items-center justify-between rounded-xl px-4 py-3 text-white shadow-lg md:hidden ${
-          user!.role === "rep" ? "bottom-[76px]" : "bottom-3"
-        } ${cart.isReturn ? "bg-red-600" : "bg-ink-900"}`}
-        onClick={() => setSheet(true)}
-      >
-        <span className="flex items-center gap-2 text-sm font-medium">
-          <ShoppingCart size={18} /> {count} item{count === 1 ? "" : "s"}
-          <ChevronUp size={16} className="opacity-70" />
-        </span>
-        <span className="font-semibold tabular-nums">{rs(totals.roundedTotal)}</span>
-      </button>
-      <div className="h-16 md:hidden" />
+          {/* phone: cart bar + sheet */}
+          <button
+            className={`no-print fixed inset-x-3 z-30 flex items-center justify-between rounded-xl px-4 py-3 text-white shadow-lg md:hidden ${
+              user!.role === "rep" ? "bottom-[76px]" : "bottom-3"
+            } ${cart.isReturn ? "bg-red-600" : "bg-ink-900"}`}
+            onClick={() => setSheet(true)}
+          >
+            <span className="flex items-center gap-2 text-sm font-medium">
+              <ShoppingCart size={18} /> {count} item{count === 1 ? "" : "s"}
+              <ChevronUp size={16} className="opacity-70" />
+            </span>
+            <span className="font-semibold tabular-nums">{rs(totals.roundedTotal)}</span>
+          </button>
+          <div className="h-16 md:hidden" />
+        </>
+      )}
       {sheet && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div className="absolute inset-0 bg-slate-900/40" onClick={() => setSheet(false)} />
@@ -793,6 +831,7 @@ export default function Terminal({
           const c = cartFromHeld(h);
           setCart({ ...c, otherCustomer: !known(c.customer) });
           setBills(null);
+          setStage("sale");
         }}
         onDropHeld={(id) => run((d) => dropHeld(d, id))}
       />

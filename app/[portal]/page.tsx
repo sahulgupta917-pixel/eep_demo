@@ -1,8 +1,7 @@
 "use client";
 
-import CustomerDesk from "@/components/cashier/CustomerDesk";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -57,9 +56,16 @@ import {
   totalQty,
 } from "@/lib/utils";
 
+/** cashiers have no dashboard: their home is the till */
+function CashierHome() {
+  const router = useRouter();
+  useEffect(() => router.replace("/cashier/pos"), [router]);
+  return null;
+}
+
 export default function DashboardPage() {
   const { user } = useStore();
-  if (user!.role === "cashier") return <CustomerDesk />;
+  if (user!.role === "cashier") return <CashierHome />;
   if (user!.role === "store") return <StoreHome />;
   return user!.role === "executive" ? <ExecutiveDashboard /> : <Dashboard />;
 }

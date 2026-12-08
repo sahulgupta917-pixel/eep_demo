@@ -20,7 +20,6 @@ import {
   Gauge,
   Target,
   UserCog,
-  UserSearch,
   LayoutDashboard,
   Lightbulb,
   LogOut,
@@ -100,7 +99,7 @@ const SECTION_LINKS: Record<Section, { label: string; href: string }[]> = {
 export function useAlerts() {
   const { data, user } = useStore();
   return useMemo(() => {
-    // cashiers work the customer desk and the till: no warehouse alerts
+    // cashiers only work the till: no warehouse alerts
     if (user?.role === "cashier") return [];
     if (user?.role === "store") {
       const st = storeOfUser(data, user);
@@ -604,10 +603,7 @@ export default function Shell({ portal, children }: { portal: Role; children: Re
     role === "cashier"
       ? [
           {
-            items: [
-              { label: "Customer desk", href: base, icon: UserSearch },
-              { label: "Point of Sale", href: `${base}/pos`, icon: Store },
-            ],
+            items: [{ label: "Point of Sale", href: `${base}/pos`, icon: Store }],
           },
         ]
       : role === "store"
@@ -712,7 +708,6 @@ export default function Shell({ portal, children }: { portal: Role; children: Re
                     { label: "Stores & dispatch", href: `${base}/stores`, icon: Truck, badge: openTransfers },
                     { label: "Buy stock", href: `${base}/reorder`, icon: ShoppingCart, badge: mustBuy },
                     { label: "Point of Sale", href: `${base}/pos`, icon: Store },
-                    { label: "Customer desk", href: `${base}/customer-desk`, icon: UserSearch },
                     { label: "Loyalty", href: `${base}/loyalty`, icon: Gift, badge: wishesToday },
                     {
                       label: "Approvals",
@@ -930,35 +925,30 @@ export default function Shell({ portal, children }: { portal: Role; children: Re
         { label: here.label.split(" · ").pop()!, href: here.href },
       ])
     : pathname === base
-      ? [{ label: role === "cashier" ? "Customer desk" : "Dashboard" }]
+      ? [{ label: "Dashboard" }]
       : [];
   const deeper = here && pathname !== here.href;
   // the related screens of this page's hub, shown as tabs across the top
   const hubHere = hubs.find((h) => h.tabs.some((t) => t.href === pathname));
 
   // bottom tabs on mobile (reps and store managers)
-  const hasBottom = isRep || role === "store" || role === "cashier";
+  const hasBottom = isRep || role === "store";
   const bottom: NavItem[] =
-    role === "cashier"
+    role === "store"
       ? [
-          { label: "Customers", href: base, icon: UserSearch },
+          { label: "Home", href: base, icon: LayoutDashboard },
           { label: "POS", href: `${base}/pos`, icon: Store },
+          { label: "Request", href: `${base}/stores/new`, icon: PackagePlus },
+          { label: "Deliveries", href: `${base}/stores/transfers`, icon: Truck, badge: incoming },
+          { label: "Stock", href: `${base}/stores/${myStore?.id ?? ""}/stock`, icon: Boxes },
         ]
-      : role === "store"
-        ? [
-            { label: "Home", href: base, icon: LayoutDashboard },
-            { label: "POS", href: `${base}/pos`, icon: Store },
-            { label: "Request", href: `${base}/stores/new`, icon: PackagePlus },
-            { label: "Deliveries", href: `${base}/stores/transfers`, icon: Truck, badge: incoming },
-            { label: "Stock", href: `${base}/stores/${myStore?.id ?? ""}/stock`, icon: Boxes },
-          ]
-        : [
-            { label: "Tasks", href: `${base}/tasks`, icon: CheckSquare, badge: myOpenTasks },
-            { label: "POS", href: `${base}/pos`, icon: Store },
-            { label: "Scan", href: `${base}/scan`, icon: ScanLine },
-            { label: "Entry", href: `${base}/quick`, icon: PenLine },
-            { label: "Count", href: `${base}/count`, icon: ClipboardCheck },
-          ];
+      : [
+          { label: "Tasks", href: `${base}/tasks`, icon: CheckSquare, badge: myOpenTasks },
+          { label: "POS", href: `${base}/pos`, icon: Store },
+          { label: "Scan", href: `${base}/scan`, icon: ScanLine },
+          { label: "Entry", href: `${base}/quick`, icon: PenLine },
+          { label: "Count", href: `${base}/count`, icon: ClipboardCheck },
+        ];
 
   const open = (label: string) => {
     if (timer.current) clearTimeout(timer.current);

@@ -255,7 +255,7 @@ function UserForm({
           }}
         >
           <option value="rep">Rep</option>
-          <option value="cashier">Cashier (customer desk and till)</option>
+          <option value="cashier">Cashier (till and customer lookup)</option>
           <option value="store">Store manager</option>
           <option value="executive">Executive (view only)</option>
           <option value="admin">Admin</option>
