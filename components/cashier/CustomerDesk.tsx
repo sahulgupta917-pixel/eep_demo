@@ -19,7 +19,6 @@ import {
   Search,
   ShoppingCart,
   Sparkles,
-  UserPlus,
   X,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
@@ -41,7 +40,7 @@ import { getRec } from "@/lib/erp/ledger";
 import { storeOfUser } from "@/lib/erp/stores";
 import { whenLabel } from "@/lib/erp/cashier";
 import { fmtDate, fmtMoney, fmtNum } from "@/lib/utils";
-import { Badge, Card, PageHeader, Table } from "@/components/ui";
+import { Badge, Card, Modal, PageHeader, Table } from "@/components/ui";
 import MemberForm, { blankMember, type MemberInput } from "@/components/loyalty/MemberForm";
 
 const KIND_LABEL: Record<string, string> = {
@@ -81,6 +80,8 @@ export default function CustomerDesk() {
   const [mode, setMode] = useState<"view" | "edit" | "new">("view");
   const [err, setErr] = useState<string | null>(null);
   const [flash, setFlash] = useState("");
+  // the number the cashier closed the new-customer popup for, so it doesn't pop straight back up
+  const [skipped, setSkipped] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
 
   const selected = memberById(data, selectedId);
@@ -110,6 +111,28 @@ export default function CustomerDesk() {
     if (exact && !selectedId && mode === "view") open(exact.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exact?.id]);
+
+  // a full phone number with no customer behind it opens the new-customer popup
+  useEffect(() => {
+    if (digits.length === 10 && !exact && !selectedId && mode === "view" && skipped !== digits) {
+      setErr(null);
+      setMode("new");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [digits, exact?.id]);
+
+  // what the cashier typed goes into the popup: a number as the phone, words as the name
+  const newInitial = (): MemberInput => {
+    const t = q.trim();
+    if (/[a-z]/i.test(t)) return { ...blankMember(""), name: t.replace(/\b\w/g, (c) => c.toUpperCase()) };
+    return blankMember(digits.length >= 7 ? prettyPhone(q) : "");
+  };
+  const closeNew = () => {
+    setSkipped(digits);
+    setMode("view");
+    setErr(null);
+    setTimeout(() => searchRef.current?.focus(), 50);
+  };
 
   // today's birthdays and anniversaries, so the cashier can greet them
   const todays = useMemo(() => celebrations(data, 0), [data]);
@@ -142,7 +165,7 @@ export default function CustomerDesk() {
     <div className="space-y-6">
       <PageHeader
         title="Customer desk"
-        subtitle={`Look up a customer by phone number to see their ${P}, birthday and purchases, or add a new customer.${store ? ` · ${store.storeName}` : ""}`}
+        subtitle={`Look up a customer by phone number to see their ${P}, birthday and purchases, or add a new one.${store ? ` · ${store.storeName}` : user!.role === "admin" ? " · All stores" : ""}`}
         actions={
           <Link href={`/${user!.role}/pos`} className="btn-primary">
             <ShoppingCart size={16} /> Point of Sale
@@ -159,23 +182,7 @@ export default function CustomerDesk() {
         </div>
       )}
 
-      {mode === "new" ? (
-        <Card
-          title="New customer"
-          subtitle={`Joins the loyalty programme${S.welcomeBonus ? ` with ${S.welcomeBonus} ${P} as a welcome bonus` : ""}.`}
-        >
-          <MemberForm
-            initial={blankMember(digits.length >= 7 ? prettyPhone(q) : "")}
-            error={err}
-            saveLabel="Add customer"
-            onCancel={() => {
-              setMode("view");
-              setErr(null);
-            }}
-            onSave={(f) => save(f, true)}
-          />
-        </Card>
-      ) : selected && mode === "edit" ? (
+      {selected && mode === "edit" ? (
         <Card title={`Edit details · ${selected.name}`}>
           <MemberForm
             initial={{
@@ -221,7 +228,18 @@ export default function CustomerDesk() {
                   className="input h-12 pl-11 pr-10 text-base"
                   placeholder="Phone number or name, e.g. (416) 555-0101"
                   value={q}
-                  onChange={(e) => setQ(e.target.value)}
+                  onChange={(e) => {
+                    setQ(e.target.value);
+                    setSkipped("");
+                  }}
+                  onKeyDown={(e) => {
+                    // Enter on a search that found nobody opens the new-customer popup
+                    if (e.key === "Enter" && q.trim() && !results.length) {
+                      e.preventDefault();
+                      setErr(null);
+                      setMode("new");
+                    }
+                  }}
                   aria-label="Find a customer"
                 />
                 {q && (
@@ -270,26 +288,18 @@ export default function CustomerDesk() {
                     </ul>
                   ) : (
                     <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
-                      No customer found for “{q.trim()}”.
+                      No customer found for “{q.trim()}”.{" "}
+                      {digits.length === 10
+                        ? "Press Enter to fill in their details."
+                        : "Finish the 10-digit number, or press Enter to fill in their details."}
                     </p>
                   )}
-                  <button type="button" className="btn-ghost mt-3" onClick={() => setMode("new")}>
-                    <UserPlus size={16} />
-                    {digits.length >= 7 && !results.length
-                      ? `Add ${prettyPhone(q)} as a new customer`
-                      : "Add a new customer"}
-                  </button>
                 </div>
               ) : (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm text-slate-500">
-                    Type the customer&apos;s phone number. A full 10-digit number opens their profile straight
-                    away.
-                  </p>
-                  <button type="button" className="btn-ghost" onClick={() => setMode("new")}>
-                    <UserPlus size={16} /> New customer
-                  </button>
-                </div>
+                <p className="mt-4 text-sm text-slate-500">
+                  Type the customer&apos;s phone number. A full 10-digit number opens their profile, or asks
+                  for their details if they are new.
+                </p>
               )}
             </Card>
           </div>
@@ -323,6 +333,21 @@ export default function CustomerDesk() {
           </Card>
         </div>
       )}
+      <Modal open={mode === "new"} onClose={closeNew} title="New customer">
+        <p className="mb-4 text-sm text-slate-500">
+          {digits.length === 10 ? `No customer has ${prettyPhone(q)} yet. ` : ""}Fill in their details to join
+          the loyalty programme{S.welcomeBonus ? ` with ${S.welcomeBonus} ${P} as a welcome bonus` : ""}.
+        </p>
+        {mode === "new" && (
+          <MemberForm
+            initial={newInitial()}
+            error={err}
+            saveLabel="Add customer"
+            onCancel={closeNew}
+            onSave={(f) => save(f, true)}
+          />
+        )}
+      </Modal>
     </div>
   );
 }
