@@ -123,7 +123,7 @@ export default function OpenShift() {
       <div className="card p-5">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="font-semibold">Recent shifts</h3>
-          {user!.role !== "store" && user!.role !== "cashier" && (
+          {user!.role !== "store" && (
             <Link
               href={`${base}/app/pos-opening-entry`}
               className="text-xs font-medium text-sky-700 hover:underline"

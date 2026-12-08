@@ -6,7 +6,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowLeft,
   ArrowRight,
   Cake,
   CalendarHeart,
@@ -16,6 +15,7 @@ import {
   Pencil,
   Phone,
   Search,
+  UserRound,
   UserX,
   Sparkles,
   X,
@@ -36,7 +36,6 @@ import {
   type LoyaltyMember,
 } from "@/lib/erp/loyalty";
 import { getRec } from "@/lib/erp/ledger";
-import { whenLabel } from "@/lib/erp/cashier";
 import { fmtDate, fmtMoney, fmtNum } from "@/lib/utils";
 import { Badge, Card, Modal, Table } from "@/components/ui";
 import MemberForm, { blankMember, type MemberInput } from "@/components/loyalty/MemberForm";
@@ -116,7 +115,7 @@ export default function CustomerStep({
   useEffect(() => {
     if (exact && !selectedId && mode === "view") open(exact.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exact?.id]);
+  }, [exact?.id, selectedId]);
 
   // a full phone number with no customer behind it opens the new-customer popup
   useEffect(() => {
@@ -192,128 +191,97 @@ export default function CustomerStep({
         </div>
       )}
 
-      {selected && mode === "edit" ? (
-        <Card title={`Edit details · ${selected.name}`}>
-          <MemberForm
-            initial={{
-              id: selected.id,
-              name: selected.name,
-              phone: selected.phone,
-              email: selected.email,
-              birthday: selected.birthday,
-              anniversary: selected.anniversary,
-              notes: selected.notes,
-              optIn: selected.optIn,
-            }}
-            error={err}
-            saveLabel="Save changes"
-            onCancel={() => {
-              setMode("view");
-              setErr(null);
-            }}
-            onSave={(f) => save(f, false)}
-          />
-        </Card>
-      ) : selected ? (
-        <CustomerProfile
-          m={selected}
-          P={P}
-          onEdit={() => setMode("edit")}
-          onClose={close}
-          onStart={() => onStart(selected.id)}
-        />
-      ) : (
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="space-y-4 lg:col-span-2">
-            <Card>
-              <label className="relative block">
-                <Search
-                  size={18}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-                />
-                <input
-                  ref={searchRef}
-                  autoFocus
-                  inputMode="search"
-                  className="input h-12 pl-11 pr-10 text-base"
-                  placeholder="Phone number or name, e.g. (416) 555-0101"
-                  value={q}
-                  onChange={(e) => {
-                    setQ(e.target.value);
-                    setSkipped("");
-                  }}
-                  onKeyDown={(e) => {
-                    // Enter on a search that found nobody opens the new-customer popup
-                    if (e.key === "Enter" && q.trim() && !results.length) {
-                      e.preventDefault();
-                      setErr(null);
-                      setMode("new");
-                    }
-                  }}
-                  aria-label="Find a customer"
-                />
-                {q && (
-                  <button
-                    type="button"
-                    onClick={() => setQ("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
-                    aria-label="Clear"
-                  >
-                    <X size={16} />
-                  </button>
-                )}
-              </label>
-
-              {q.trim() ? (
-                <div className="mt-4">
-                  {results.length ? (
-                    <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl ring-1 ring-slate-200">
-                      {results.map((m) => {
-                        const st = memberStats(data, m.id);
-                        return (
-                          <li key={m.id}>
-                            <button
-                              type="button"
-                              onClick={() => open(m.id)}
-                              className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-violet-50"
-                            >
-                              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
-                                {initials(m.name)}
-                              </span>
-                              <span className="min-w-0 flex-1">
-                                <span className="block font-medium text-slate-900">{m.name}</span>
-                                <span className="block text-xs text-slate-500">{prettyPhone(m.phone)}</span>
-                              </span>
-                              <span className={`badge ring-1 ${TIER_TONE[st.tier.name] ?? TIER_TONE.Silver}`}>
-                                {st.tier.name}
-                              </span>
-                              <span className="w-28 text-right text-sm font-semibold tabular-nums text-slate-900">
-                                {fmtNum(st.points)}{" "}
-                                <span className="text-xs font-normal text-slate-500">pts</span>
-                              </span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  ) : (
-                    <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
-                      No customer found for “{q.trim()}”.{" "}
-                      {digits.length === 10
-                        ? "Press Enter to fill in their details."
-                        : "Finish the 10-digit number, or press Enter to fill in their details."}
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <p className="mt-4 text-sm text-slate-500">
-                  Type the customer&apos;s phone number. A full 10-digit number opens their profile, or asks
-                  for their details if they are new.
-                </p>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
+        {/* left: find the customer */}
+        <div className="space-y-4">
+          <Card>
+            <label className="relative block">
+              <Search
+                size={18}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                ref={searchRef}
+                autoFocus
+                inputMode="search"
+                className="input h-12 pl-11 pr-10 text-base"
+                placeholder="Phone number or name, e.g. (416) 555-0101"
+                value={q}
+                onChange={(e) => {
+                  setQ(e.target.value);
+                  setSkipped("");
+                  if (mode === "view") setSelectedId("");
+                }}
+                onKeyDown={(e) => {
+                  // Enter on a search that found nobody opens the new-customer popup
+                  if (e.key === "Enter" && q.trim() && !results.length) {
+                    e.preventDefault();
+                    setErr(null);
+                    setMode("new");
+                  }
+                }}
+                aria-label="Find a customer"
+              />
+              {q && (
+                <button
+                  type="button"
+                  onClick={close}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                  aria-label="Clear"
+                >
+                  <X size={16} />
+                </button>
               )}
-            </Card>
-          </div>
+            </label>
 
+            {q.trim() ? (
+              <div className="mt-4">
+                {results.length ? (
+                  <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl ring-1 ring-slate-200">
+                    {results.map((m) => {
+                      const st = memberStats(data, m.id);
+                      return (
+                        <li key={m.id}>
+                          <button
+                            type="button"
+                            onClick={() => open(m.id)}
+                            className={`flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-violet-50 ${m.id === selectedId ? "bg-violet-50" : ""}`}
+                          >
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
+                              {initials(m.name)}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block font-medium text-slate-900">{m.name}</span>
+                              <span className="block text-xs text-slate-500">{prettyPhone(m.phone)}</span>
+                            </span>
+                            <span className={`badge ring-1 ${TIER_TONE[st.tier.name] ?? TIER_TONE.Silver}`}>
+                              {st.tier.name}
+                            </span>
+                            <span className="text-right text-sm font-semibold tabular-nums text-slate-900">
+                              {fmtNum(st.points)}{" "}
+                              <span className="text-xs font-normal text-slate-500">pts</span>
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                    No customer found for “{q.trim()}”.{" "}
+                    {digits.length === 10
+                      ? "Press Enter to fill in their details."
+                      : "Finish the 10-digit number, or press Enter to fill in their details."}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="mt-4 text-sm text-slate-500">
+                Type the customer&apos;s phone number. A full 10-digit number opens their profile, or asks for
+                their details if they are new.
+              </p>
+            )}
+          </Card>
           <Card title="Celebrating today" subtitle="Wish them when they come to the counter">
             {todays.length ? (
               <ul className="space-y-2">
@@ -342,7 +310,55 @@ export default function CustomerStep({
             )}
           </Card>
         </div>
-      )}
+
+        {/* right: their details */}
+        <div className="min-w-0">
+          {selected && mode === "edit" ? (
+            <Card title={`Edit details · ${selected.name}`}>
+              <MemberForm
+                initial={{
+                  id: selected.id,
+                  name: selected.name,
+                  phone: selected.phone,
+                  email: selected.email,
+                  birthday: selected.birthday,
+                  anniversary: selected.anniversary,
+                  notes: selected.notes,
+                  optIn: selected.optIn,
+                }}
+                error={err}
+                saveLabel="Save changes"
+                onCancel={() => {
+                  setMode("view");
+                  setErr(null);
+                }}
+                onSave={(f) => save(f, false)}
+              />
+            </Card>
+          ) : selected ? (
+            <CustomerProfile
+              m={selected}
+              P={P}
+              onEdit={() => setMode("edit")}
+              onClose={close}
+              onStart={() => onStart(selected.id)}
+            />
+          ) : (
+            <div className="card grid min-h-[320px] place-items-center text-center">
+              <div className="max-w-sm">
+                <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-violet-50 text-violet-600">
+                  <UserRound size={22} />
+                </span>
+                <p className="mt-3 font-semibold text-slate-900">Customer details show here</p>
+                <p className="mt-1 text-sm text-slate-500">
+                  Enter a phone number on the left. You&apos;ll see their {P}, tier, birthday and past
+                  purchases, then go on to billing.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
       <Modal open={mode === "new"} onClose={closeNew} title="New customer">
         <p className="mb-4 text-sm text-slate-500">
           {digits.length === 10 ? `No customer has ${prettyPhone(q)} yet. ` : ""}Fill in their details to join
@@ -361,6 +377,8 @@ export default function CustomerStep({
     </div>
   );
 }
+
+const whenLabel = (days: number) => (days === 0 ? "Today" : days === 1 ? "Tomorrow" : `in ${days} days`);
 
 /** everything about one customer */
 function CustomerProfile({
@@ -402,16 +420,8 @@ function CustomerProfile({
 
   return (
     <div className="space-y-5">
-      <button
-        type="button"
-        onClick={onClose}
-        className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"
-      >
-        <ArrowLeft size={15} /> Find another customer
-      </button>
-
       {/* who */}
-      <div className="card flex flex-col gap-4 sm:flex-row sm:items-center">
+      <div className="card flex flex-col gap-4 2xl:flex-row 2xl:items-center">
         <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center">
           <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-violet-100 text-lg font-bold text-violet-700">
             {initials(m.name)}
@@ -441,6 +451,14 @@ function CustomerProfile({
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={onClose}
+            title="Clear and find another customer"
+          >
+            <X size={15} /> Clear
+          </button>
           <button type="button" className="btn-ghost" onClick={onEdit}>
             <Pencil size={15} /> Edit details
           </button>
@@ -451,7 +469,7 @@ function CustomerProfile({
       </div>
 
       {/* points and spending */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
         <div className="card">
           <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-500">
             <Sparkles size={13} className="text-violet-500" /> {P}
@@ -492,7 +510,7 @@ function CustomerProfile({
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid gap-5 2xl:grid-cols-3">
         {/* occasions + notes */}
         <Card title="Birthday & anniversary">
           <ul className="space-y-3">
@@ -551,7 +569,7 @@ function CustomerProfile({
         </Card>
 
         {/* purchases */}
-        <div className="lg:col-span-2">
+        <div className="2xl:col-span-2">
           <Card title="Recent purchases">
             <Table
               basic={false}

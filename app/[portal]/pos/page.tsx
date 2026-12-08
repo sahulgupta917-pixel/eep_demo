@@ -30,7 +30,7 @@ export default function PosPage() {
             subtitle="Ring up counter sales. Bills take stock off the counter's shelf and post to the ledger as you go."
             actions={
               <>
-                {user.role !== "store" && user.role !== "cashier" && (
+                {user.role !== "store" && (
                   <Link href={`${base}/app/pos-invoice`} className="btn-ghost">
                     <FileText size={16} /> POS bills
                   </Link>

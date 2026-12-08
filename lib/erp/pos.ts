@@ -42,12 +42,12 @@ export const emptyCart = (customer = "Walk-in Customer"): Cart => ({
   billDiscountPct: 0,
 });
 
-/** shop counters for reps, the store's own counter for its manager and cashiers, everything for admins */
+/** shop counters for reps, the store's own counter for its manager, everything for admins */
 export const profilesFor = (d: ErpData, u: User) =>
   recs(d, "pos-profile").filter((p) =>
     p.disabled
       ? false
-      : u.role === "store" || u.role === "cashier"
+      : u.role === "store"
         ? p.storeId === u.storeId
         : p.section === "all"
           ? u.role === "admin"

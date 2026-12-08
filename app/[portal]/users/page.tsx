@@ -10,7 +10,7 @@ import { recs } from "@/lib/erp/ledger";
 
 const ALL: Section[] = ["grocery", "bright-idea", "raw-material"];
 
-const ROLE_ORDER: Record<User["role"], number> = { admin: 0, rep: 1, cashier: 2, executive: 3, store: 4 };
+const ROLE_ORDER: Record<User["role"], number> = { admin: 0, rep: 1, executive: 2, store: 3 };
 
 export default function Users() {
   const { data, user, update } = useStore();
@@ -24,7 +24,7 @@ export default function Users() {
     <div className="space-y-6">
       <PageHeader
         title="Users & logins"
-        subtitle="Create rep, cashier, store manager and executive logins. Reps work in the sections you choose, cashiers serve customers at one store's counter, store managers run one store, executives see headline numbers only."
+        subtitle="Create rep, store manager and executive logins. Reps work in the sections you choose, store managers run one store, executives see headline numbers only."
         actions={
           <button
             className="btn-primary"
@@ -76,14 +76,12 @@ export default function Users() {
                   <Badge tone="warn">Executive</Badge>
                 ) : u.role === "store" ? (
                   <Badge tone="good">Store manager</Badge>
-                ) : u.role === "cashier" ? (
-                  <Badge tone="info">Cashier</Badge>
                 ) : (
                   <Badge tone="muted">Rep</Badge>
                 )}
               </td>
               <td className="td">
-                {u.role === "store" || u.role === "cashier" ? (
+                {u.role === "store" ? (
                   <span className="text-sm">
                     {recs(data, "store").find((st) => st.id === u.storeId)?.storeName ?? "No store"}
                   </span>
@@ -214,7 +212,6 @@ function UserForm({
         if (emailTaken(f.email, f.id)) return setErr("Another user already has this email.");
         if (!f.sections.length) return setErr("Pick at least one section.");
         if (f.role === "store" && !f.storeId) return setErr("Pick the store this manager runs.");
-        if (f.role === "cashier" && !f.storeId) return setErr("Pick the store this cashier works at.");
         if (f.password.length < 4) return setErr("Password must be at least 4 characters.");
         onSave(f);
       }}
@@ -251,17 +248,16 @@ function UserForm({
           value={f.role}
           onChange={(e) => {
             const role = e.target.value as User["role"];
-            setF({ ...f, role, sections: role === "store" || role === "cashier" ? [...ALL] : f.sections });
+            setF({ ...f, role, sections: role === "store" ? [...ALL] : f.sections });
           }}
         >
           <option value="rep">Rep</option>
-          <option value="cashier">Cashier (till and customer lookup)</option>
           <option value="store">Store manager</option>
           <option value="executive">Executive (view only)</option>
           <option value="admin">Admin</option>
         </select>
       </Field>
-      {(f.role === "store" || f.role === "cashier") && (
+      {f.role === "store" && (
         <Field label="Store">
           <select
             className="input"
@@ -272,7 +268,7 @@ function UserForm({
             {stores.map((st) => (
               <option key={st.id} value={st.id}>
                 {st.storeName}
-                {f.role === "store" && st.manager && st.manager !== f.name ? ` (now: ${st.manager})` : ""}
+                {st.manager && st.manager !== f.name ? ` (now: ${st.manager})` : ""}
               </option>
             ))}
           </select>

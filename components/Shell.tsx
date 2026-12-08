@@ -99,8 +99,6 @@ const SECTION_LINKS: Record<Section, { label: string; href: string }[]> = {
 export function useAlerts() {
   const { data, user } = useStore();
   return useMemo(() => {
-    // cashiers only work the till: no warehouse alerts
-    if (user?.role === "cashier") return [];
     if (user?.role === "store") {
       const st = storeOfUser(data, user);
       const out: { text: string; href: string; tone: "danger" | "warn" }[] = [];
@@ -434,13 +432,7 @@ const WAREHOUSE_TABS: Record<Section, [string, string][]> = {
 
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
-const ROLE_LABEL = {
-  admin: "Admin",
-  rep: "Rep",
-  executive: "Executive",
-  store: "Store",
-  cashier: "Cashier",
-} as const;
+const ROLE_LABEL = { admin: "Admin", rep: "Rep", executive: "Executive", store: "Store" } as const;
 
 export default function Shell({ portal, children }: { portal: Role; children: React.ReactNode }) {
   const { data, user, logout } = useStore();
@@ -600,179 +592,173 @@ export default function Shell({ portal, children }: { portal: Role; children: Re
     team: Users,
   };
   const groups: { title?: string; items: NavItem[] }[] =
-    role === "cashier"
+    role === "store"
       ? [
+          { items: [{ label: "Dashboard", href: base, icon: LayoutDashboard }] },
           {
-            items: [{ label: "Point of Sale", href: `${base}/pos`, icon: Store }],
+            title: "Selling",
+            items: [
+              { label: "Point of Sale", href: `${base}/pos`, icon: Store },
+              { label: "Sales & bills", href: `${base}/stores/${myStore?.id ?? ""}/sales`, icon: Receipt },
+              { label: "Loyalty", href: `${base}/loyalty`, icon: Gift, badge: wishesToday },
+            ],
+          },
+          {
+            title: "Buying",
+            items: [
+              { label: "Request stock", href: `${base}/stores/new`, icon: PackagePlus },
+              { label: "Deliveries", href: `${base}/stores/transfers`, icon: Truck, badge: incoming },
+            ],
+          },
+          {
+            title: "Stock",
+            items: [
+              { label: "Store stock", href: `${base}/stores/${myStore?.id ?? ""}/stock`, icon: Boxes },
+              {
+                label: "Stock count",
+                href: `${base}/stores/${myStore?.id ?? ""}/count`,
+                icon: ClipboardCheck,
+              },
+            ],
+          },
+          {
+            title: "Accounting",
+            items: [
+              {
+                label: "Cash, expenses & P&L",
+                href: `${base}/stores/${myStore?.id ?? ""}/accounts`,
+                icon: BookOpen,
+              },
+            ],
           },
         ]
-      : role === "store"
+      : role === "executive"
         ? [
             { items: [{ label: "Dashboard", href: base, icon: LayoutDashboard }] },
             {
-              title: "Selling",
+              title: "Cash",
+              items: [{ label: "Cash flow forecast", href: `${base}/cash-forecast`, icon: Wallet }],
+            },
+            {
+              title: "Stores",
+              items: [{ label: "Stores & deliveries", href: `${base}/stores`, icon: Truck }],
+            },
+            {
+              title: "Sales",
               items: [
-                { label: "Point of Sale", href: `${base}/pos`, icon: Store },
-                { label: "Sales & bills", href: `${base}/stores/${myStore?.id ?? ""}/sales`, icon: Receipt },
-                { label: "Loyalty", href: `${base}/loyalty`, icon: Gift, badge: wishesToday },
+                { label: "Sales trends", href: `${base}/trends`, icon: TrendingUp },
+                { label: "Credit control", href: `${base}/credit`, icon: CreditCard },
+                { label: "Loyalty", href: `${base}/loyalty`, icon: Gift },
+                { label: "Stock ageing", href: `${base}/stock-ageing`, icon: Hourglass },
               ],
             },
             {
-              title: "Buying",
-              items: [
-                { label: "Request stock", href: `${base}/stores/new`, icon: PackagePlus },
-                { label: "Deliveries", href: `${base}/stores/transfers`, icon: Truck, badge: incoming },
-              ],
-            },
-            {
-              title: "Stock",
-              items: [
-                { label: "Store stock", href: `${base}/stores/${myStore?.id ?? ""}/stock`, icon: Boxes },
-                {
-                  label: "Stock count",
-                  href: `${base}/stores/${myStore?.id ?? ""}/count`,
-                  icon: ClipboardCheck,
-                },
-              ],
-            },
-            {
-              title: "Accounting",
-              items: [
-                {
-                  label: "Cash, expenses & P&L",
-                  href: `${base}/stores/${myStore?.id ?? ""}/accounts`,
-                  icon: BookOpen,
-                },
-              ],
+              title: "Reports",
+              items: EXECUTIVE_LINKS.map((g, i) => ({
+                label: g.title,
+                href: `${base}/${g.links[0].href}`,
+                icon: [Wallet, BarChart3, Boxes][i] ?? FileText,
+                menu: [g],
+              })),
             },
           ]
-        : role === "executive"
+        : isAdmin
           ? [
-              { items: [{ label: "Dashboard", href: base, icon: LayoutDashboard }] },
               {
-                title: "Cash",
-                items: [{ label: "Cash flow forecast", href: `${base}/cash-forecast`, icon: Wallet }],
-              },
-              {
-                title: "Stores",
-                items: [{ label: "Stores & deliveries", href: `${base}/stores`, icon: Truck }],
-              },
-              {
-                title: "Sales",
                 items: [
-                  { label: "Sales trends", href: `${base}/trends`, icon: TrendingUp },
-                  { label: "Credit control", href: `${base}/credit`, icon: CreditCard },
-                  { label: "Loyalty", href: `${base}/loyalty`, icon: Gift },
-                  { label: "Stock ageing", href: `${base}/stock-ageing`, icon: Hourglass },
+                  { label: "Dashboard", href: base, icon: LayoutDashboard },
+                  { label: "Action Centre", href: `${base}/todo`, icon: Inbox, badge: todoCount },
+                  { label: "Warehouse", href: `${base}/warehouse`, icon: Warehouse, menu: "warehouse" },
                 ],
               },
               {
-                title: "Reports",
-                items: EXECUTIVE_LINKS.map((g, i) => ({
-                  label: g.title,
-                  href: `${base}/${g.links[0].href}`,
-                  icon: [Wallet, BarChart3, Boxes][i] ?? FileText,
-                  menu: [g],
-                })),
+                title: "Executive",
+                items: [
+                  { label: "Executive overview", href: `${base}/executive`, icon: Briefcase },
+                  { label: "Cash flow forecast", href: `${base}/cash-forecast`, icon: Wallet },
+                  { label: "Sales trends", href: `${base}/trends`, icon: TrendingUp },
+                  ...EXECUTIVE_LINKS.map((g, i) => ({
+                    label: g.title,
+                    href: `${base}/${g.links[0].href}`,
+                    icon: [Wallet, BarChart3, Boxes][i] ?? FileText,
+                    menu: [g],
+                  })),
+                ],
+              },
+              { title: "ERP", items: moduleItems },
+              {
+                title: "Operations",
+                items: [
+                  { label: "Credit control", href: `${base}/credit`, icon: CreditCard, badge: overLimit },
+                  { label: "Stock ageing", href: `${base}/stock-ageing`, icon: Hourglass },
+                  { label: "Stores & dispatch", href: `${base}/stores`, icon: Truck, badge: openTransfers },
+                  { label: "Buy stock", href: `${base}/reorder`, icon: ShoppingCart, badge: mustBuy },
+                  { label: "Point of Sale", href: `${base}/pos`, icon: Store },
+                  { label: "Loyalty", href: `${base}/loyalty`, icon: Gift, badge: wishesToday },
+                  {
+                    label: "Approvals",
+                    href: `${base}/approvals`,
+                    icon: ShieldCheck,
+                    badge: pendingApprovals,
+                  },
+                  { label: "Stock counts", href: `${base}/count`, icon: ClipboardCheck },
+                  { label: "Scan & labels", href: `${base}/labels`, icon: ScanLine },
+                ],
+              },
+              {
+                title: "Users & reps",
+                items: [
+                  { label: "Users & logins", href: `${base}/users`, icon: UserCog },
+                  { label: "Rep targets", href: `${base}/performance`, icon: Target },
+                ],
+              },
+              {
+                title: "Team",
+                items: [
+                  { label: "Daily tasks", href: `${base}/tasks`, icon: CheckSquare },
+                  {
+                    label: "Shift handover",
+                    href: `${base}/handover`,
+                    icon: MessageSquareText,
+                    badge: unreadNotes,
+                  },
+                ],
               },
             ]
-          : isAdmin
-            ? [
-                {
-                  items: [
-                    { label: "Dashboard", href: base, icon: LayoutDashboard },
-                    { label: "Action Centre", href: `${base}/todo`, icon: Inbox, badge: todoCount },
-                    { label: "Warehouse", href: `${base}/warehouse`, icon: Warehouse, menu: "warehouse" },
-                  ],
-                },
-                {
-                  title: "Executive",
-                  items: [
-                    { label: "Executive overview", href: `${base}/executive`, icon: Briefcase },
-                    { label: "Cash flow forecast", href: `${base}/cash-forecast`, icon: Wallet },
-                    { label: "Sales trends", href: `${base}/trends`, icon: TrendingUp },
-                    ...EXECUTIVE_LINKS.map((g, i) => ({
-                      label: g.title,
-                      href: `${base}/${g.links[0].href}`,
-                      icon: [Wallet, BarChart3, Boxes][i] ?? FileText,
-                      menu: [g],
-                    })),
-                  ],
-                },
-                { title: "ERP", items: moduleItems },
-                {
-                  title: "Operations",
-                  items: [
-                    { label: "Credit control", href: `${base}/credit`, icon: CreditCard, badge: overLimit },
-                    { label: "Stock ageing", href: `${base}/stock-ageing`, icon: Hourglass },
-                    { label: "Stores & dispatch", href: `${base}/stores`, icon: Truck, badge: openTransfers },
-                    { label: "Buy stock", href: `${base}/reorder`, icon: ShoppingCart, badge: mustBuy },
-                    { label: "Point of Sale", href: `${base}/pos`, icon: Store },
-                    { label: "Loyalty", href: `${base}/loyalty`, icon: Gift, badge: wishesToday },
-                    {
-                      label: "Approvals",
-                      href: `${base}/approvals`,
-                      icon: ShieldCheck,
-                      badge: pendingApprovals,
-                    },
-                    { label: "Stock counts", href: `${base}/count`, icon: ClipboardCheck },
-                    { label: "Scan & labels", href: `${base}/labels`, icon: ScanLine },
-                  ],
-                },
-                {
-                  title: "Users & reps",
-                  items: [
-                    { label: "Users & logins", href: `${base}/users`, icon: UserCog },
-                    { label: "Rep targets", href: `${base}/performance`, icon: Target },
-                  ],
-                },
-                {
-                  title: "Team",
-                  items: [
-                    { label: "Daily tasks", href: `${base}/tasks`, icon: CheckSquare },
-                    {
-                      label: "Shift handover",
-                      href: `${base}/handover`,
-                      icon: MessageSquareText,
-                      badge: unreadNotes,
-                    },
-                  ],
-                },
-              ]
-            : [
-                {
-                  items: [
-                    { label: "Dashboard", href: base, icon: LayoutDashboard },
-                    { label: "My tasks", href: `${base}/tasks`, icon: CheckSquare, badge: myOpenTasks },
-                  ],
-                },
-                {
-                  title: "On the floor",
-                  items: [
-                    { label: "Store dispatch", href: `${base}/stores`, icon: Truck },
-                    { label: "Point of Sale", href: `${base}/pos`, icon: Store },
-                    { label: "Loyalty", href: `${base}/loyalty`, icon: Gift, badge: wishesToday },
-                    { label: "Scan", href: `${base}/scan`, icon: ScanLine },
-                    { label: "Quick entry", href: `${base}/quick`, icon: PenLine },
-                    { label: "Stock count", href: `${base}/count`, icon: ClipboardCheck },
-                    { label: "Warehouse", href: `${base}/warehouse`, icon: Warehouse, menu: "warehouse" },
-                  ],
-                },
-                { title: "ERP", items: moduleItems },
-                {
-                  title: "Me & team",
-                  items: [
-                    {
-                      label: "Shift handover",
-                      href: `${base}/handover`,
-                      icon: MessageSquareText,
-                      badge: unreadNotes,
-                    },
-                    { label: "My performance", href: `${base}/performance`, icon: Gauge },
-                    { label: "Reports", href: `${base}/reports`, icon: FileText },
-                  ],
-                },
-              ];
+          : [
+              {
+                items: [
+                  { label: "Dashboard", href: base, icon: LayoutDashboard },
+                  { label: "My tasks", href: `${base}/tasks`, icon: CheckSquare, badge: myOpenTasks },
+                ],
+              },
+              {
+                title: "On the floor",
+                items: [
+                  { label: "Store dispatch", href: `${base}/stores`, icon: Truck },
+                  { label: "Point of Sale", href: `${base}/pos`, icon: Store },
+                  { label: "Loyalty", href: `${base}/loyalty`, icon: Gift, badge: wishesToday },
+                  { label: "Scan", href: `${base}/scan`, icon: ScanLine },
+                  { label: "Quick entry", href: `${base}/quick`, icon: PenLine },
+                  { label: "Stock count", href: `${base}/count`, icon: ClipboardCheck },
+                  { label: "Warehouse", href: `${base}/warehouse`, icon: Warehouse, menu: "warehouse" },
+                ],
+              },
+              { title: "ERP", items: moduleItems },
+              {
+                title: "Me & team",
+                items: [
+                  {
+                    label: "Shift handover",
+                    href: `${base}/handover`,
+                    icon: MessageSquareText,
+                    badge: unreadNotes,
+                  },
+                  { label: "My performance", href: `${base}/performance`, icon: Gauge },
+                  { label: "Reports", href: `${base}/reports`, icon: FileText },
+                ],
+              },
+            ];
 
   // every page in the menu, flattened, for Ctrl+K and the breadcrumbs
   const jumps: Jump[] = [];
