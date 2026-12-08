@@ -97,12 +97,16 @@ export interface SaleLine {
   cost: number;
   customer: string;
   storeId?: string;
+  /** the invoice or bill this line belongs to */
+  bill: string;
+  /** true for counter (POS) bills */
+  pos?: boolean;
 }
 
 /** one line per item sold, from submitted sales invoices and POS bills (returns count as minus) */
 export function saleLines(d: ErpData): SaleLine[] {
   const out: SaleLine[] = [];
-  const add = (doc: Rec, sign: number, storeId?: string) => {
+  const add = (doc: Rec, sign: number, storeId?: string, pos = false) => {
     for (const r of doc.rows ?? []) {
       const it = getRec(d, "item", r.itemCode);
       const amount = Number(r.netAmount ?? r.amount ?? 0);
@@ -116,12 +120,14 @@ export function saleLines(d: ErpData): SaleLine[] {
         cost: sign * Number(r.qty ?? 0) * Number(r.costRate ?? it?.valuationRate ?? 0),
         customer: doc.customer ?? "Walk-in Customer",
         storeId,
+        bill: String(doc.id ?? doc.name ?? ""),
+        pos,
       });
     }
   };
   for (const s of recs(d, "sales-invoice")) if (s.docstatus === 1) add(s, s.isReturn ? -1 : 1);
   for (const b of recs(d, "pos-invoice"))
-    if (b.docstatus === 1) add(b, b.isReturn ? -1 : 1, getRec(d, "pos-profile", b.posProfile)?.storeId);
+    if (b.docstatus === 1) add(b, b.isReturn ? -1 : 1, getRec(d, "pos-profile", b.posProfile)?.storeId, true);
   return out;
 }
 
@@ -197,6 +203,13 @@ export function salesTrends(d: ErpData, p: Period, now = new Date()) {
   const lines = saleLines(d);
   const lc = lines.filter((l) => inRange(l.date, r.cur));
   const lp = lines.filter((l) => inRange(l.date, r.prev));
+  // basket size: items per counter (POS) bill; returns take items back out
+  const basketOf = (all: SaleLine[]) => {
+    const ls = all.filter((l) => l.pos);
+    const bills = new Set(ls.filter((l) => l.qty > 0).map((l) => l.bill));
+    return bills.size ? ls.reduce((s, l) => s + l.qty, 0) / bills.size : 0;
+  };
+  const basket = { cur: basketOf(lc), prev: basketOf(lp) };
   const margin = (ls: SaleLine[]) => {
     const a = sum(ls);
     return a ? ((a - ls.reduce((s, l) => s + l.cost, 0)) / a) * 100 : 0;
@@ -293,6 +306,7 @@ export function salesTrends(d: ErpData, p: Period, now = new Date()) {
     sales: { ...sales, change: change(sales.cur, sales.prev) },
     orders: { ...orders, change: change(orders.cur, orders.prev) },
     avg: { ...avg, change: change(avg.cur, avg.prev) },
+    basket: { ...basket, change: change(basket.cur, basket.prev) },
     margin: long
       ? {
           cur: bc.margin,

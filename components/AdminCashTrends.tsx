@@ -79,11 +79,12 @@ export default function AdminCashTrends({ base }: { base: string }) {
       </Card>
 
       <Card title="Sales trends" subtitle={`Last 30 days vs ${t.range.vs}`}>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { label: "Sales", value: fmtMoney(t.sales.cur), ch: t.sales.change },
             { label: "Bills", value: fmtNum(t.orders.cur), ch: t.orders.change },
             { label: "Average bill", value: fmtMoney(t.avg.cur), ch: t.avg.change },
+            { label: "Basket size", value: `${t.basket.cur.toFixed(1)} items`, ch: t.basket.change },
           ].map((k) => (
             <div key={k.label} className="rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-100">
               <p className="text-[11px] text-slate-500">{k.label}</p>

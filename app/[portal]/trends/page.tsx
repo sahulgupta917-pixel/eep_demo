@@ -64,7 +64,7 @@ export default function TrendsPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-6 lg:grid-cols-5">
         <StatCard
           label="Sales"
           value={fmtMoney(t.sales.cur)}
@@ -80,6 +80,20 @@ export default function TrendsPage() {
           label="Average order"
           value={fmtMoney(t.avg.cur)}
           hint={<Hint change={t.avg.change} text={`${fmtMoney(t.avg.prev)} ${vs}`} />}
+        />
+        <StatCard
+          label="Basket size"
+          value={`${t.basket.cur.toFixed(1)} items`}
+          hint={
+            <Hint
+              change={t.basket.change}
+              text={
+                t.basket.prev
+                  ? `${t.basket.prev.toFixed(1)} items per counter bill ${vs}`
+                  : `No counter bills ${vs}`
+              }
+            />
+          }
         />
         <StatCard
           label="Gross margin"

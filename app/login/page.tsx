@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BarChart3, ShieldCheck, Store, UserRound, UserSearch } from "lucide-react";
+import { BarChart3, ShieldCheck, Store, UserRound } from "lucide-react";
 import BrandIcon from "@/components/BrandIcon";
 import { useStore } from "@/lib/store";
 
@@ -24,7 +24,7 @@ export default function LoginPage() {
     else router.replace(`/${u.role}`);
   };
 
-  const quick = (role: "admin" | "rep" | "executive" | "store" | "cashier") => {
+  const quick = (role: "admin" | "rep" | "executive" | "store") => {
     const u =
       role === "admin"
         ? login("admin@erp.com", "admin123")
@@ -32,9 +32,7 @@ export default function LoginPage() {
           ? login("rep@erp.com", "rep123")
           : role === "store"
             ? login("store1@erp.com", "store123")
-            : role === "cashier"
-              ? login("cashier@erp.com", "cashier123")
-              : login("exec@erp.com", "exec123");
+            : login("exec@erp.com", "exec123");
     if (u) router.replace(`/${u.role}`);
   };
 
@@ -133,7 +131,7 @@ export default function LoginPage() {
 
           <div className="mt-8">
             <p className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-400">Demo accounts</p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => quick("admin")}
                 className="btn-ghost flex-col items-start justify-start gap-1 px-3 py-3"
@@ -162,16 +160,6 @@ export default function LoginPage() {
                 <span className="text-left">
                   <span className="block">Store manager</span>
                   <span className="block text-xs font-normal text-slate-500">store1@erp.com</span>
-                </span>
-              </button>
-              <button
-                onClick={() => quick("cashier")}
-                className="btn-ghost flex-col items-start justify-start gap-1 px-3 py-3"
-              >
-                <UserSearch size={16} />
-                <span className="text-left">
-                  <span className="block">Cashier</span>
-                  <span className="block text-xs font-normal text-slate-500">cashier@erp.com</span>
                 </span>
               </button>
               <button
