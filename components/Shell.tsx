@@ -34,6 +34,7 @@ import {
   ShoppingBasket,
   ShoppingCart,
   Store,
+  UserCheck,
   Truck,
   Users,
   Wallet,
@@ -694,6 +695,7 @@ export default function Shell({ portal, children }: { portal: Role; children: Re
                   { label: "Stores & dispatch", href: `${base}/stores`, icon: Truck, badge: openTransfers },
                   { label: "Buy stock", href: `${base}/reorder`, icon: ShoppingCart, badge: mustBuy },
                   { label: "Point of Sale", href: `${base}/pos`, icon: Store },
+                  { label: "Customer being served", href: `${base}/serving`, icon: UserCheck },
                   { label: "Loyalty", href: `${base}/loyalty`, icon: Gift, badge: wishesToday },
                   {
                     label: "Approvals",

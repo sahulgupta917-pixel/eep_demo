@@ -245,6 +245,46 @@ export function addPoints(
   loyaltyOf(d).txns.push({ id: uid(), memberId, date, kind, points: Math.round(points), note, by });
 }
 
+/** points for a bill entered by hand at the counter ("customer being served") */
+export function pointsForBill(d: ErpData, memberId: string | undefined, amount: number) {
+  const s = loyaltySettings(d);
+  const tier = memberId ? memberStats(d, memberId).tier : tierFor(d, 0).tier;
+  return { points: Math.floor(Math.max(0, amount) * s.earnPerDollar * tier.multiplier), tier };
+}
+
+/** gives a member points for a bill entered by hand; an invoice number earns points only once */
+export function addBillPoints(
+  d: ErpData,
+  memberId: string,
+  invoiceNo: string,
+  amount: number,
+  by?: string,
+): { error: string } | { points: number; balance: number } {
+  const no = invoiceNo.trim();
+  if (!no) return { error: "Enter the invoice number" };
+  if (!(amount > 0)) return { error: "Enter the bill amount" };
+  const L = loyaltyOf(d);
+  const key = no.toLowerCase();
+  const used = L.txns.find((t) => t.kind === "earn" && t.billNo?.toLowerCase() === key);
+  if (used) {
+    const who = member(d, used.memberId)?.name;
+    return { error: `Invoice ${no} already earned points${who ? ` for ${who}` : ""}` };
+  }
+  const { points, tier } = pointsForBill(d, memberId, amount);
+  if (points)
+    L.txns.push({
+      id: uid(),
+      memberId,
+      date: ymd(new Date()),
+      kind: "earn",
+      points,
+      billNo: no,
+      note: `Bill of $${amount.toFixed(2)} · ${tier.name} ×${tier.multiplier}`,
+      by,
+    });
+  return { points, balance: pointsBalance(d, memberId) };
+}
+
 /** most points a bill can take: the member's balance, capped at maxRedeemPct of the bill */
 export function redeemLimit(d: ErpData, memberId: string | undefined, billTotal: number) {
   const s = loyaltySettings(d);
