@@ -1,6 +1,6 @@
 "use client";
 
-// Names the browser tab after the page on screen, e.g. "Grocery – Full report" for a full report
+// Names the browser tab after the page on screen, e.g. "Grocery" for a full report
 // opened in a new tab, or "Cash Flow – Sharma Warehousing Pvt Ltd" for a normal page.
 // The name comes from the page's main heading, so every page is covered without extra code.
 
@@ -20,7 +20,8 @@ export default function TabTitle({ full, firm }: { full: boolean; firm: string }
         let page = document.querySelector("main h1")?.textContent?.replace(/\s+/g, " ").trim() ?? "";
         if (!page || GREETING.test(page))
           page = pathname.endsWith("/executive") ? "Executive overview" : "Dashboard";
-        const next = full ? `${page} – Full report` : `${page} – ${firm}`;
+        // a full report in its own tab is named after the page alone ("Cash flow forecast")
+        const next = full ? page : `${page} – ${firm}`;
         if (document.title !== next) document.title = next;
       });
     };

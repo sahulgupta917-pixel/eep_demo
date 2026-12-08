@@ -1,6 +1,6 @@
 # Client pitch guide
 
-`Warehouse ERP Client Pitch Guide.pdf` is a 15-page guide for pitching this ERP to a client:
+`Warehouse ERP Client Pitch Guide.pdf` (and the editable Word version, `Warehouse ERP Client Pitch Guide.docx`) is a 15-page guide for pitching this ERP to a client:
 the key messages, the problems it solves, what to show on each screen and what to say,
 a 10-minute demo script, honest answers to common questions, and how to close.
 
