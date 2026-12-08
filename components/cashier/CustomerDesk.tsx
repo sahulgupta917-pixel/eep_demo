@@ -1,0 +1,597 @@
+"use client";
+
+// Cashier portal home: find a customer by phone number (or name), see everything about them
+// (Maple Points, tier, birthday, anniversary, purchases, points history), update their details,
+// or add a new customer in a few seconds.
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  Cake,
+  CalendarHeart,
+  Gift,
+  Heart,
+  Mail,
+  Pencil,
+  Phone,
+  Search,
+  ShoppingCart,
+  Sparkles,
+  UserPlus,
+  X,
+} from "lucide-react";
+import { useStore } from "@/lib/store";
+import {
+  celebrations,
+  dayMonth,
+  findMembers,
+  loyaltyOf,
+  loyaltySettings,
+  member as memberById,
+  memberStats,
+  phoneKey,
+  pointsLabel,
+  saveMember,
+  TIER_TONE,
+  type LoyaltyMember,
+} from "@/lib/erp/loyalty";
+import { getRec } from "@/lib/erp/ledger";
+import { storeOfUser } from "@/lib/erp/stores";
+import { whenLabel } from "@/lib/erp/cashier";
+import { fmtDate, fmtMoney, fmtNum } from "@/lib/utils";
+import { Badge, Card, PageHeader, Table } from "@/components/ui";
+import MemberForm, { blankMember, type MemberInput } from "@/components/loyalty/MemberForm";
+
+const KIND_LABEL: Record<string, string> = {
+  earn: "Earned on a purchase",
+  redeem: "Used on a purchase",
+  welcome: "Welcome bonus",
+  birthday: "Birthday bonus",
+  anniversary: "Anniversary bonus",
+  adjust: "Adjustment",
+  reverse: "Return",
+};
+
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+/** "(416) 555-0101" from any 10-digit number; anything else as typed */
+const prettyPhone = (p: string) => {
+  const k = phoneKey(p);
+  return k.length === 10 ? `(${k.slice(0, 3)}) ${k.slice(3, 6)}-${k.slice(6)}` : p;
+};
+
+export default function CustomerDesk() {
+  const { data, user, run } = useStore();
+  const router = useRouter();
+  const params = useSearchParams();
+  const selectedId = params.get("m") ?? "";
+  const store = storeOfUser(data, user!);
+  const P = pointsLabel(data);
+  const S = loyaltySettings(data);
+
+  const [q, setQ] = useState("");
+  const [mode, setMode] = useState<"view" | "edit" | "new">("view");
+  const [err, setErr] = useState<string | null>(null);
+  const [flash, setFlash] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  const selected = memberById(data, selectedId);
+  const results = useMemo(() => findMembers(data, q, 8), [data, q]);
+  const digits = phoneKey(q);
+  const exact = digits.length === 10 ? results.find((m) => phoneKey(m.phone) === digits) : undefined;
+
+  const open = (id: string) => {
+    setMode("view");
+    setErr(null);
+    router.replace(`?m=${id}`, { scroll: false });
+  };
+  const close = () => {
+    setMode("view");
+    setErr(null);
+    setQ("");
+    router.replace("?", { scroll: false });
+    setTimeout(() => searchRef.current?.focus(), 50);
+  };
+  const say = (t: string) => {
+    setFlash(t);
+    setTimeout(() => setFlash(""), 4000);
+  };
+
+  // a full phone number that matches a customer opens them straight away
+  useEffect(() => {
+    if (exact && !selectedId && mode === "view") open(exact.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exact?.id]);
+
+  // today's birthdays and anniversaries, so the cashier can greet them
+  const todays = useMemo(() => celebrations(data, 0), [data]);
+
+  const save = (f: MemberInput, isNew: boolean) => {
+    let result: ReturnType<typeof saveMember> | undefined;
+    run((d) => {
+      result = saveMember(
+        d,
+        { ...f, storeId: isNew ? user!.storeId : f.id ? undefined : user!.storeId },
+        user!.name,
+      );
+    });
+    if (!result || "error" in result)
+      return setErr(result && "error" in result ? result.error : "Could not save");
+    setErr(null);
+    setMode("view");
+    if (isNew) {
+      say(
+        S.welcomeBonus
+          ? `${result.name} is now a member, with ${S.welcomeBonus} ${P} as a welcome bonus.`
+          : `${result.name} is now a member.`,
+      );
+      setQ("");
+      open(result.id);
+    } else say("Customer details updated.");
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Customer desk"
+        subtitle={`Look up a customer by phone number to see their ${P}, birthday and purchases, or add a new customer.${store ? ` · ${store.storeName}` : ""}`}
+        actions={
+          <Link href={`/${user!.role}/pos`} className="btn-primary">
+            <ShoppingCart size={16} /> Point of Sale
+          </Link>
+        }
+      />
+
+      {flash && (
+        <div
+          className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200"
+          role="status"
+        >
+          {flash}
+        </div>
+      )}
+
+      {mode === "new" ? (
+        <Card
+          title="New customer"
+          subtitle={`Joins the loyalty programme${S.welcomeBonus ? ` with ${S.welcomeBonus} ${P} as a welcome bonus` : ""}.`}
+        >
+          <MemberForm
+            initial={blankMember(digits.length >= 7 ? prettyPhone(q) : "")}
+            error={err}
+            saveLabel="Add customer"
+            onCancel={() => {
+              setMode("view");
+              setErr(null);
+            }}
+            onSave={(f) => save(f, true)}
+          />
+        </Card>
+      ) : selected && mode === "edit" ? (
+        <Card title={`Edit details · ${selected.name}`}>
+          <MemberForm
+            initial={{
+              id: selected.id,
+              name: selected.name,
+              phone: selected.phone,
+              email: selected.email,
+              birthday: selected.birthday,
+              anniversary: selected.anniversary,
+              notes: selected.notes,
+              optIn: selected.optIn,
+            }}
+            error={err}
+            saveLabel="Save changes"
+            onCancel={() => {
+              setMode("view");
+              setErr(null);
+            }}
+            onSave={(f) => save(f, false)}
+          />
+        </Card>
+      ) : selected ? (
+        <CustomerProfile
+          m={selected}
+          P={P}
+          onEdit={() => setMode("edit")}
+          onClose={close}
+          posHref={`/${user!.role}/pos`}
+        />
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="space-y-4 lg:col-span-2">
+            <Card>
+              <label className="relative block">
+                <Search
+                  size={18}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  ref={searchRef}
+                  autoFocus
+                  inputMode="search"
+                  className="input h-12 pl-11 pr-10 text-base"
+                  placeholder="Phone number or name, e.g. (416) 555-0101"
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  aria-label="Find a customer"
+                />
+                {q && (
+                  <button
+                    type="button"
+                    onClick={() => setQ("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                    aria-label="Clear"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </label>
+
+              {q.trim() ? (
+                <div className="mt-4">
+                  {results.length ? (
+                    <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl ring-1 ring-slate-200">
+                      {results.map((m) => {
+                        const st = memberStats(data, m.id);
+                        return (
+                          <li key={m.id}>
+                            <button
+                              type="button"
+                              onClick={() => open(m.id)}
+                              className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-violet-50"
+                            >
+                              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
+                                {initials(m.name)}
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block font-medium text-slate-900">{m.name}</span>
+                                <span className="block text-xs text-slate-500">{prettyPhone(m.phone)}</span>
+                              </span>
+                              <span className={`badge ring-1 ${TIER_TONE[st.tier.name] ?? TIER_TONE.Silver}`}>
+                                {st.tier.name}
+                              </span>
+                              <span className="w-28 text-right text-sm font-semibold tabular-nums text-slate-900">
+                                {fmtNum(st.points)}{" "}
+                                <span className="text-xs font-normal text-slate-500">pts</span>
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                      No customer found for “{q.trim()}”.
+                    </p>
+                  )}
+                  <button type="button" className="btn-ghost mt-3" onClick={() => setMode("new")}>
+                    <UserPlus size={16} />
+                    {digits.length >= 7 && !results.length
+                      ? `Add ${prettyPhone(q)} as a new customer`
+                      : "Add a new customer"}
+                  </button>
+                </div>
+              ) : (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm text-slate-500">
+                    Type the customer&apos;s phone number. A full 10-digit number opens their profile straight
+                    away.
+                  </p>
+                  <button type="button" className="btn-ghost" onClick={() => setMode("new")}>
+                    <UserPlus size={16} /> New customer
+                  </button>
+                </div>
+              )}
+            </Card>
+          </div>
+
+          <Card title="Celebrating today" subtitle="Wish them when they come to the counter">
+            {todays.length ? (
+              <ul className="space-y-2">
+                {todays.map((c) => (
+                  <li key={c.member.id + c.kind}>
+                    <button
+                      type="button"
+                      onClick={() => open(c.member.id)}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-slate-50"
+                    >
+                      {c.kind === "birthday" ? (
+                        <Cake size={15} className="text-rose-500" />
+                      ) : (
+                        <Heart size={15} className="text-violet-500" />
+                      )}
+                      <span className="flex-1 text-sm font-medium text-slate-800">{c.member.name}</span>
+                      <span className="text-xs text-slate-500">
+                        {c.kind === "birthday" ? `Turning ${c.years}` : `${c.years} yrs`}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-slate-500">No birthdays or anniversaries today.</p>
+            )}
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** everything about one customer */
+function CustomerProfile({
+  m,
+  P,
+  onEdit,
+  onClose,
+  posHref,
+}: {
+  m: LoyaltyMember;
+  P: string;
+  onEdit: () => void;
+  onClose: () => void;
+  posHref: string;
+}) {
+  const { data } = useStore();
+  const S = loyaltySettings(data);
+  const st = useMemo(() => memberStats(data, m.id), [data, m.id]);
+  const txns = useMemo(
+    () =>
+      loyaltyOf(data)
+        .txns.filter((t) => t.memberId === m.id)
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .slice(0, 8),
+    [data, m.id],
+  );
+  const occasions = useMemo(() => celebrations(data, 366).filter((c) => c.member.id === m.id), [data, m.id]);
+  const home = m.storeId ? getRec(data, "store", m.storeId) : undefined;
+  const pct = st.next ? Math.min(100, (st.spend12 / st.next.minSpend) * 100) : 100;
+  const storeOfBill = (profile: unknown) => {
+    const prof = getRec(data, "pos-profile", String(profile ?? ""));
+    const s = prof?.storeId ? getRec(data, "store", String(prof.storeId)) : undefined;
+    return (s?.storeName as string | undefined) ?? (prof?.name as string | undefined) ?? "";
+  };
+  const pointsOnBill = (no: string) =>
+    loyaltyOf(data)
+      .txns.filter((t) => t.memberId === m.id && t.billNo === no)
+      .reduce((s, t) => s + t.points, 0);
+
+  return (
+    <div className="space-y-5">
+      <button
+        type="button"
+        onClick={onClose}
+        className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"
+      >
+        <ArrowLeft size={15} /> Find another customer
+      </button>
+
+      {/* who */}
+      <div className="card flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-violet-100 text-lg font-bold text-violet-700">
+            {initials(m.name)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="flex flex-wrap items-center gap-2 text-xl font-semibold tracking-tight text-slate-900">
+              {m.name}
+              <span className={`badge ring-1 ${TIER_TONE[st.tier.name] ?? TIER_TONE.Silver}`}>
+                {st.tier.name}
+              </span>
+              {!m.optIn && <Badge tone="muted">No messages</Badge>}
+            </h2>
+            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
+              <span className="flex items-center gap-1.5">
+                <Phone size={14} /> {prettyPhone(m.phone)}
+              </span>
+              {m.email && (
+                <span className="flex items-center gap-1.5">
+                  <Mail size={14} /> {m.email}
+                </span>
+              )}
+              <span>
+                Member since {fmtDate(m.joinedOn)}
+                {home ? ` · joined at ${home.storeName}` : ""}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <button type="button" className="btn-ghost" onClick={onEdit}>
+            <Pencil size={15} /> Edit details
+          </button>
+          <Link href={posHref} className="btn-primary">
+            <ShoppingCart size={15} /> Start a sale
+          </Link>
+        </div>
+      </div>
+
+      {/* points and spending */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="card">
+          <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-500">
+            <Sparkles size={13} className="text-violet-500" /> {P}
+          </p>
+          <p className="mt-1 text-3xl font-semibold tabular-nums text-slate-900">{fmtNum(st.points)}</p>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Worth {fmtMoney(st.points * S.pointValue)} · usable from {fmtNum(S.minRedeem)}
+          </p>
+        </div>
+        <div className="card">
+          <p className="text-xs font-medium uppercase tracking-wider text-slate-500">Tier</p>
+          <p className="mt-1 text-xl font-semibold text-slate-900">
+            {st.tier.name}{" "}
+            <span className="text-sm font-normal text-slate-500">· {st.tier.multiplier}× points</span>
+          </p>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+            <div className="h-full rounded-full bg-violet-500" style={{ width: `${pct}%` }} />
+          </div>
+          <p className="mt-1 text-xs text-slate-500">
+            {st.next ? `${fmtMoney(st.toNext)} more spend to ${st.next.name}` : "Top tier"}
+          </p>
+        </div>
+        <div className="card">
+          <p className="text-xs font-medium uppercase tracking-wider text-slate-500">Spent (12 months)</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900">{fmtMoney(st.spend12)}</p>
+          <p className="mt-0.5 text-xs text-slate-500">
+            {fmtNum(st.visits)} visit{st.visits === 1 ? "" : "s"} · average bill {fmtMoney(st.avgBill)}
+          </p>
+        </div>
+        <div className="card">
+          <p className="text-xs font-medium uppercase tracking-wider text-slate-500">Last visit</p>
+          <p className="mt-1 text-xl font-semibold text-slate-900">
+            {st.lastVisit ? fmtDate(st.lastVisit) : "—"}
+          </p>
+          <p className="mt-0.5 text-xs text-slate-500">
+            {fmtNum(st.earned)} {P} earned · {fmtNum(Math.abs(st.redeemed))} used
+          </p>
+        </div>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-3">
+        {/* occasions + notes */}
+        <Card title="Birthday & anniversary">
+          <ul className="space-y-3">
+            {(["birthday", "anniversary"] as const).map((k) => {
+              const date = m[k];
+              const c = occasions.find((o) => o.kind === k);
+              const Icon = k === "birthday" ? Cake : CalendarHeart;
+              return (
+                <li key={k} className="flex items-start gap-3">
+                  <span
+                    className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${k === "birthday" ? "bg-rose-50 text-rose-500" : "bg-violet-50 text-violet-500"}`}
+                  >
+                    <Icon size={16} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium capitalize text-slate-900">{k}</p>
+                    {date ? (
+                      <p className="text-sm text-slate-600">
+                        {dayMonth(date)}
+                        {c && (
+                          <>
+                            {" · "}
+                            <span className={c.inDays === 0 ? "font-semibold text-rose-600" : ""}>
+                              {whenLabel(c.inDays)}
+                            </span>
+                            {k === "birthday"
+                              ? ` · turning ${c.years}`
+                              : ` · ${c.years} year${c.years === 1 ? "" : "s"}`}
+                          </>
+                        )}
+                      </p>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={onEdit}
+                        className="text-sm text-violet-700 hover:underline"
+                      >
+                        Not on file · add it
+                      </button>
+                    )}
+                    {c?.wished && (
+                      <p className="mt-0.5 text-xs text-emerald-700">
+                        Wish sent{c.wish?.bonus ? ` · +${c.wish.bonus} ${P}` : ""}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          {m.notes && (
+            <div className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-100">
+              <span className="font-medium">Note:</span> {m.notes}
+            </div>
+          )}
+        </Card>
+
+        {/* purchases */}
+        <div className="lg:col-span-2">
+          <Card title="Recent purchases">
+            <Table
+              basic={false}
+              empty={!st.bills.length}
+              head={
+                <tr>
+                  <th className="th">Date</th>
+                  <th className="th">Bill</th>
+                  <th className="th">Store</th>
+                  <th className="th text-right">Amount</th>
+                  <th className="th text-right">{P}</th>
+                </tr>
+              }
+            >
+              {st.bills.slice(0, 6).map((b) => {
+                const pts = pointsOnBill(String(b.name));
+                return (
+                  <tr key={b.id as string}>
+                    <td className="td whitespace-nowrap">{fmtDate(String(b.postingDate))}</td>
+                    <td className="td">
+                      {String(b.name)}
+                      {b.isReturn ? <span className="ml-1.5 text-xs text-rose-600">Return</span> : null}
+                    </td>
+                    <td className="td text-slate-600">{storeOfBill(b.posProfile)}</td>
+                    <td className="td text-right tabular-nums">
+                      {fmtMoney((b.isReturn ? -1 : 1) * Number(b.roundedTotal ?? 0))}
+                    </td>
+                    <td
+                      className={`td text-right tabular-nums ${pts < 0 ? "text-rose-600" : "text-slate-700"}`}
+                    >
+                      {pts ? (pts > 0 ? `+${fmtNum(pts)}` : fmtNum(pts)) : "—"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </Table>
+          </Card>
+        </div>
+      </div>
+
+      {/* points history */}
+      <Card title={`${P} history`}>
+        <Table
+          basic={false}
+          empty={!txns.length}
+          head={
+            <tr>
+              <th className="th">Date</th>
+              <th className="th">What</th>
+              <th className="th">Bill</th>
+              <th className="th text-right">Points</th>
+            </tr>
+          }
+        >
+          {txns.map((t) => (
+            <tr key={t.id}>
+              <td className="td whitespace-nowrap">{fmtDate(t.date)}</td>
+              <td className="td">
+                <span className="inline-flex items-center gap-1.5">
+                  {t.kind === "birthday" || t.kind === "anniversary" || t.kind === "welcome" ? (
+                    <Gift size={13} className="text-amber-500" />
+                  ) : null}
+                  {KIND_LABEL[t.kind] ?? t.kind}
+                </span>
+              </td>
+              <td className="td text-slate-600">{t.billNo ?? "—"}</td>
+              <td
+                className={`td text-right tabular-nums ${t.points < 0 ? "text-rose-600" : "text-emerald-700"}`}
+              >
+                {t.points > 0 ? `+${fmtNum(t.points)}` : fmtNum(t.points)}
+              </td>
+            </tr>
+          ))}
+        </Table>
+      </Card>
+    </div>
+  );
+}

@@ -9,6 +9,10 @@ import { keepDemoFresh } from "./erp/demoTopUp";
 import { performAction, pushActivity, submitInDraft } from "./actions";
 import { PARTNER_NAMES_KEY, renamePartners } from "./partnerNames";
 import { TAX_NAMES_KEY, renameTaxes } from "./taxNames";
+import { ensureDemoCashier } from "./erp/cashier";
+
+/** set once the demo cashier has been offered to saved data (so a deleted cashier stays deleted) */
+const CASHIER_KEY = "erp-cashier-v1";
 
 const DATA_KEY = "erp-data-v8"; // v8: sales tax, debit instead of UPI (v7: dollars, Canadian stores)
 // each browser tab keeps its own login (sessionStorage), so admin, rep and executive
@@ -81,6 +85,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         // demo data: trade the days since it was last opened, so "this month" is never empty
         keepDemoFresh(d);
         ensureLoyalty(d);
+        // the cashier portal came later: add the demo cashier to older saved data, once
+        if (!localStorage.getItem(CASHIER_KEY)) {
+          ensureDemoCashier(d);
+          localStorage.setItem(CASHIER_KEY, "1");
+        }
         setData(d);
       }
       const remembered = readLast();
@@ -180,7 +189,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const remembered = useMemo(() => {
     const ids = [
-      ...new Set((["admin", "rep", "store", "executive"] as Role[]).map((r) => last[r]).filter(Boolean)),
+      ...new Set(
+        (["admin", "rep", "store", "cashier", "executive"] as Role[]).map((r) => last[r]).filter(Boolean),
+      ),
     ];
     return ids.map((id) => data.users.find((u) => u.id === id && u.active)).filter((u): u is User => !!u);
   }, [last, data.users]);

@@ -1,5 +1,6 @@
 "use client";
 
+import CustomerDesk from "@/components/cashier/CustomerDesk";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
@@ -58,6 +59,7 @@ import {
 
 export default function DashboardPage() {
   const { user } = useStore();
+  if (user!.role === "cashier") return <CustomerDesk />;
   if (user!.role === "store") return <StoreHome />;
   return user!.role === "executive" ? <ExecutiveDashboard /> : <Dashboard />;
 }

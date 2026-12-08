@@ -1,4 +1,4 @@
-export type Role = "admin" | "rep" | "executive" | "store";
+export type Role = "admin" | "rep" | "executive" | "store" | "cashier";
 export type Section = "grocery" | "bright-idea" | "raw-material";
 
 export interface User {

@@ -8,6 +8,7 @@ import { posItems } from "./pos";
 import { POINTS_ACCOUNT, POINTS_MODE, loyaltySettings, redeemLimit } from "./loyalty";
 import { approve, dispatch, pack, receive, reject, requestStock, storeStock, transferById } from "./stores";
 import { cashInHand, postStoreCount, receiveBack, sendBack, storeCashEntry, writeOff } from "./storeOps";
+import { ensureDemoCashier } from "./cashier";
 
 const STORES: [string, string, string, string][] = [
   ["Downtown Toronto", "Toronto, ON", "Neha Gupta", "220 Yonge St, Toronto, ON M5B 2H1"],
@@ -126,6 +127,8 @@ export function seedStores(d: ErpData, rnd: () => number) {
     d.users.push(u);
     managers.push(u);
   });
+  // a till-side cashier at the first store
+  ensureDemoCashier(d);
   const storeList = recs(d, "store");
 
   /* what a store might ask for */
