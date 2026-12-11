@@ -1,21 +1,13 @@
 "use client";
 
+import ExportMenu from "@/components/ExportMenu";
 import { useMemo, useState } from "react";
 import { Archive, ArchiveRestore, Download, Printer } from "lucide-react";
 import { useStore } from "@/lib/store";
 import type { Section, Transaction } from "@/lib/types";
 import { Badge, Card, PageHeader, StatCard, TabButtons, Table } from "@/components/ui";
 import { BarChartBox } from "@/components/charts";
-import {
-  SECTION_META,
-  addDays,
-  downloadCsv,
-  fmtDate,
-  fmtMoney,
-  isoDate,
-  lastNMonths,
-  today,
-} from "@/lib/utils";
+import { SECTION_META, addDays, fmtDate, fmtMoney, isoDate, lastNMonths, today } from "@/lib/utils";
 
 type Tab = "buying" | "selling" | "archives";
 const RANGES = [
@@ -79,25 +71,20 @@ export default function Reports() {
         subtitle="Buying, selling and archived records"
         actions={
           <>
-            <button
-              className="btn-ghost"
-              onClick={() =>
-                downloadCsv(
-                  `report-${tab}.csv`,
-                  rows.map((t) => ({
-                    Date: t.date,
-                    Type: t.type,
-                    Section: sectionLabel(t.section),
-                    Description: t.description,
-                    Party: t.party,
-                    Amount: t.amount,
-                    Paid: t.paid ? "Yes" : "No",
-                  })),
-                )
+            <ExportMenu
+              filename={`report-${tab}.csv`}
+              rows={() =>
+                rows.map((t) => ({
+                  Date: t.date,
+                  Type: t.type,
+                  Section: sectionLabel(t.section),
+                  Description: t.description,
+                  Party: t.party,
+                  Amount: t.amount,
+                  Paid: t.paid ? "Yes" : "No",
+                }))
               }
-            >
-              <Download size={16} /> CSV
-            </button>
+            />
             <button className="btn-ghost" onClick={() => window.print()}>
               <Printer size={16} /> Print
             </button>

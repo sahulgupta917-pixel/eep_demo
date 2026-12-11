@@ -1,11 +1,12 @@
 "use client";
 
+import ExportMenu from "@/components/ExportMenu";
 import { useParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { Toast } from "@/components/StockAction";
 import { WH, recordSLE } from "@/lib/erp/ledger";
 import { ensureItemForRaw } from "@/lib/erp/sync";
-import { Download, Plus, Truck } from "lucide-react";
+import { Plus, Truck } from "lucide-react";
 import { useStore } from "@/lib/store";
 import {
   RAW_CATEGORIES,
@@ -21,7 +22,6 @@ import {
   SECTION_META,
   SERIES,
   daysUntil,
-  downloadCsv,
   fmtDate,
   fmtMoney,
   fmtNum,
@@ -211,27 +211,22 @@ function Imports() {
       <div className="no-print flex flex-wrap items-center gap-3">
         <CategoryChips value={cat} onChange={setCat} />
         <div className="ml-auto flex gap-2">
-          <button
-            className="btn-ghost"
-            onClick={() =>
-              downloadCsv(
-                "raw-imports.csv",
-                rows.map((i) => ({
-                  Product: i.product,
-                  Category: i.category,
-                  Supplier: i.supplier,
-                  Origin: i.origin,
-                  Arrival: i.arrivalDate,
-                  ShelfLifeDays: i.shelfLifeDays,
-                  Expires: rawExpiry(i),
-                  QuantityKg: i.quantity,
-                  CostPerKg: i.costPerKg,
-                })),
-              )
+          <ExportMenu
+            filename={"raw-imports.csv"}
+            rows={() =>
+              rows.map((i) => ({
+                Product: i.product,
+                Category: i.category,
+                Supplier: i.supplier,
+                Origin: i.origin,
+                Arrival: i.arrivalDate,
+                ShelfLifeDays: i.shelfLifeDays,
+                Expires: rawExpiry(i),
+                QuantityKg: i.quantity,
+                CostPerKg: i.costPerKg,
+              }))
             }
-          >
-            <Download size={16} /> CSV
-          </button>
+          />
           <button className="btn-primary" onClick={() => setAdding(true)}>
             <Plus size={16} /> Record import
           </button>
@@ -459,29 +454,24 @@ function Exports() {
       <div className="no-print flex flex-wrap items-center gap-3">
         <CategoryChips value={cat} onChange={setCat} />
         <div className="ml-auto flex gap-2">
-          <button
-            className="btn-ghost"
-            onClick={() =>
-              downloadCsv(
-                "raw-exports.csv",
-                rows.map((x) => ({
-                  Shipment: x.shipmentNo,
-                  Product: x.product,
-                  Category: x.category,
-                  QuantityKg: x.quantity,
-                  Buyer: x.buyer,
-                  Destination: x.destination,
-                  Carrier: x.carrier,
-                  Vehicle: x.vehicleNo,
-                  ExportDate: x.exportDate,
-                  PricePerKg: x.pricePerKg,
-                  Status: x.status,
-                })),
-              )
+          <ExportMenu
+            filename={"raw-exports.csv"}
+            rows={() =>
+              rows.map((x) => ({
+                Shipment: x.shipmentNo,
+                Product: x.product,
+                Category: x.category,
+                QuantityKg: x.quantity,
+                Buyer: x.buyer,
+                Destination: x.destination,
+                Carrier: x.carrier,
+                Vehicle: x.vehicleNo,
+                ExportDate: x.exportDate,
+                PricePerKg: x.pricePerKg,
+                Status: x.status,
+              }))
             }
-          >
-            <Download size={16} /> CSV
-          </button>
+          />
           <button className="btn-primary" onClick={() => setAdding(true)}>
             <Plus size={16} /> New shipment
           </button>

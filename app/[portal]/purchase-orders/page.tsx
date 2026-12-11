@@ -10,12 +10,15 @@ import type { POLine, POStatus, PurchaseOrder } from "@/lib/types";
 import { Field, Modal, NoAccess, PageHeader, StatCard, TabButtons, Table } from "@/components/ui";
 import { POStatusBadge, ReceivePOModal, Stars } from "@/components/PurchaseOrderParts";
 import { poOverdue, poValue } from "@/lib/perf";
+import { storeById } from "@/lib/erp/stores";
 import { SECTION_META, addDays, fmtDate, fmtMoney, isLow, isoDate, today, totalQty, uid } from "@/lib/utils";
 
 type Filter = "open" | POStatus | "all";
 
 const FILTER_LABEL: Record<string, string> = {
   open: "Open",
+  pending: "Awaiting approval",
+  rejected: "Rejected",
   draft: "Draft",
   sent: "Ordered",
   partial: "Part delivered",
@@ -114,6 +117,11 @@ export default function PurchaseOrders() {
           onChange={setFilter}
           tabs={[
             { id: "open", label: "Open" },
+            {
+              id: "pending",
+              label: "Awaiting approval",
+              count: data.purchaseOrders.filter((p) => p.status === "pending").length,
+            },
             { id: "draft", label: "Draft" },
             {
               id: "sent",
@@ -164,7 +172,14 @@ export default function PurchaseOrders() {
                 {supName(p.supplierId)}
               </Link>
             </td>
-            <td className="td">{SECTION_META[p.section].label}</td>
+            <td className="td">
+              {SECTION_META[p.section].label}
+              {p.storeId && (
+                <span className="block text-xs text-slate-500">
+                  for {storeById(data, p.storeId)?.storeName ?? "a store"}
+                </span>
+              )}
+            </td>
             <td className="td">{fmtDate(p.createdOn)}</td>
             <td className="td">
               {p.status === "received" && p.receivedOn ? (

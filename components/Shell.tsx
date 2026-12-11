@@ -15,6 +15,7 @@ import {
   CheckSquare,
   ChevronRight,
   ClipboardCheck,
+  Layers,
   ClipboardList,
   FileText,
   Gauge,
@@ -33,6 +34,7 @@ import {
   ShieldCheck,
   ShoppingBasket,
   ShoppingCart,
+  ShoppingBag,
   Store,
   UserCheck,
   Truck,
@@ -583,6 +585,7 @@ export default function Shell({ portal, children }: { portal: Role; children: Re
     ? reorderRows(data).filter((r) => r.status === "Out" || r.status === "Short for stores").length
     : 0;
   const todoCount = isAdmin ? todoItems(data).length : 0;
+  const poPending = isAdmin ? data.purchaseOrders.filter((p) => p.status === "pending").length : 0;
   // birthdays and anniversaries today that haven't been wished yet
   const wishesToday = role === "executive" ? 0 : celebrations(data, 0).filter((c) => !c.wished).length;
   const WS_ICON: Record<string, React.ElementType> = {
@@ -608,6 +611,11 @@ export default function Shell({ portal, children }: { portal: Role; children: Re
             title: "Buying",
             items: [
               { label: "Request stock", href: `${base}/stores/new`, icon: PackagePlus },
+              {
+                label: "Order from suppliers",
+                href: `${base}/stores/${myStore?.id ?? ""}/order`,
+                icon: ShoppingCart,
+              },
               { label: "Deliveries", href: `${base}/stores/transfers`, icon: Truck, badge: incoming },
             ],
           },
@@ -694,6 +702,13 @@ export default function Shell({ portal, children }: { portal: Role; children: Re
                   { label: "Stock ageing", href: `${base}/stock-ageing`, icon: Hourglass },
                   { label: "Stores & dispatch", href: `${base}/stores`, icon: Truck, badge: openTransfers },
                   { label: "Buy stock", href: `${base}/reorder`, icon: ShoppingCart, badge: mustBuy },
+                  {
+                    label: "PO approvals",
+                    href: `${base}/po-approvals`,
+                    icon: ClipboardCheck,
+                    badge: poPending,
+                  },
+                  { label: "Categories", href: `${base}/categories`, icon: Layers },
                   { label: "Point of Sale", href: `${base}/pos`, icon: Store },
                   { label: "Customer being served", href: `${base}/serving`, icon: UserCheck },
                   { label: "Loyalty", href: `${base}/loyalty`, icon: Gift, badge: wishesToday },
@@ -731,6 +746,7 @@ export default function Shell({ portal, children }: { portal: Role; children: Re
               {
                 items: [
                   { label: "Dashboard", href: base, icon: LayoutDashboard },
+                  { label: "New client order", href: `${base}/order`, icon: ShoppingBag },
                   { label: "My tasks", href: `${base}/tasks`, icon: CheckSquare, badge: myOpenTasks },
                 ],
               },

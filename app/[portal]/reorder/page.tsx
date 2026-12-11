@@ -196,7 +196,7 @@ function Reorder() {
           label="Running low"
           value={count("Low")}
           tone={count("Low") ? "warn" : "default"}
-          hint="At or under the reorder level"
+          hint="Under the reorder point set by recent sales"
         />
         <StatCard
           label="Already on order"
@@ -282,7 +282,23 @@ function Reorder() {
                           className="h-1.5 w-1.5 rounded-full"
                           style={{ background: SECTION_META[r.section].color }}
                         />
-                        {SECTION_META[r.section].label} · {r.code} · reorder at {r.reorderLevel}
+                        {SECTION_META[r.section].label} · {r.category} · reorder at {r.reorderLevel}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {r.basis === "Sales" ? (
+                          <>
+                            Sells {r.perDay}/day
+                            {r.daysLeft !== null && (
+                              <span className={r.daysLeft <= r.leadDays ? "font-medium text-red-700" : ""}>
+                                {" "}
+                                · lasts {r.daysLeft} day{r.daysLeft === 1 ? "" : "s"}
+                              </span>
+                            )}{" "}
+                            · supplier takes {r.leadDays}
+                          </>
+                        ) : (
+                          "No sales in 4 weeks · fixed reorder level"
+                        )}
                       </p>
                     </td>
                     <td
@@ -367,8 +383,14 @@ function Reorder() {
           </div>
         )}
         <p className="border-t border-slate-100 px-4 py-2 text-xs text-slate-500">
-          Suggested quantity = enough to get back to twice the reorder level, plus what stores have asked for,
-          minus what&apos;s already on order. Price = what you paid this supplier last time.
+          Reorder points follow recent sales: what each item sold a day over the last 4 weeks × (supplier lead
+          time + safety days). Suggested quantity = enough for lead time, safety and the category&apos;s cover
+          days, plus what stores have asked for, minus what&apos;s already on order. Lead, safety and cover
+          days are set per category in{" "}
+          <Link href="/admin/categories" className="font-medium text-violet-700 hover:underline">
+            Categories
+          </Link>
+          . Price = what you paid this supplier last time.
         </p>
       </div>
 

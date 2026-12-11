@@ -1,5 +1,6 @@
 "use client";
 
+import ExportMenu from "@/components/ExportMenu";
 import { readFullViewState } from "@/components/FullView";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -12,7 +13,6 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
-  Download,
   PackagePlus,
   Pencil,
   Plus,
@@ -39,7 +39,6 @@ import {
   SECTION_META,
   addDays,
   daysUntil,
-  downloadCsv,
   fmtDate,
   fmtDateTime,
   fmtMoney,
@@ -485,28 +484,23 @@ function Inventory() {
           ))}
         </select>
         <div className="ml-auto flex gap-2">
-          <button
-            className="btn-ghost"
-            onClick={() =>
-              downloadCsv(
-                "grocery-inventory.csv",
-                rows.map((g) => ({
-                  SKU: g.sku,
-                  Name: g.name,
-                  Category: g.category,
-                  Supplier: g.supplier,
-                  Store: g.storeQty,
-                  Shelf: g.shelfQty,
-                  Reorder: g.reorderLevel,
-                  Expiry: g.expiryDate,
-                  Cost: g.costPrice,
-                  Price: g.sellPrice,
-                })),
-              )
+          <ExportMenu
+            filename={"grocery-inventory.csv"}
+            rows={() =>
+              rows.map((g) => ({
+                SKU: g.sku,
+                Name: g.name,
+                Category: g.category,
+                Supplier: g.supplier,
+                Store: g.storeQty,
+                Shelf: g.shelfQty,
+                Reorder: g.reorderLevel,
+                Expiry: g.expiryDate,
+                Cost: g.costPrice,
+                Price: g.sellPrice,
+              }))
             }
-          >
-            <Download size={16} /> CSV
-          </button>
+          />
           <button className="btn-primary" onClick={() => setEditing(emptyItem())}>
             <Plus size={16} /> Add item
           </button>

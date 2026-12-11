@@ -10,6 +10,8 @@ import { Badge, Modal } from "@/components/ui";
 import { poOverdue } from "@/lib/perf";
 
 export const PO_TONE: Record<POStatus, "muted" | "info" | "warn" | "good" | "danger"> = {
+  pending: "warn",
+  rejected: "danger",
   draft: "muted",
   sent: "info",
   partial: "warn",
@@ -19,6 +21,8 @@ export const PO_TONE: Record<POStatus, "muted" | "info" | "warn" | "good" | "dan
 
 /** plain words for each PO status */
 export const PO_LABEL: Record<POStatus, string> = {
+  pending: "Awaiting approval",
+  rejected: "Rejected",
   draft: "Draft",
   sent: "Ordered",
   partial: "Part delivered",

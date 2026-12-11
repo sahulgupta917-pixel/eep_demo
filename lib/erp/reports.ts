@@ -35,7 +35,9 @@ export type Filter =
   | "warehouse"
   | "groupBy"
   | "voucherNo"
-  | "valueOrQty";
+  | "valueOrQty"
+  /** one store (its id), or all */
+  | "store";
 
 export interface Col {
   key: string;
@@ -1785,11 +1787,17 @@ const posRegister: ReportDef = {
   module: "Selling",
   roles: ["admin", "executive"],
   description: "Counter bills and returns: by bill, day, cashier, counter, payment mode or item.",
-  filters: ["from", "to", "groupBy"],
+  filters: ["from", "to", "store", "groupBy"],
   groupByOptions: ["Bill", "Day", "Cashier", "Counter", "Payment mode", "Item"],
   run: (d, f) => {
     const bills = recs(d, "pos-invoice")
-      .filter((b) => b.docstatus === 1 && b.postingDate >= f.from && b.postingDate <= f.to)
+      .filter(
+        (b) =>
+          b.docstatus === 1 &&
+          b.postingDate >= f.from &&
+          b.postingDate <= f.to &&
+          (!f.store || getRec(d, "pos-profile", b.posProfile)?.storeId === f.store),
+      )
       .sort((a, b) => b.postingDate.localeCompare(a.postingDate) || b.name.localeCompare(a.name));
     const sign = (b: any) => (b.isReturn ? -1 : 1);
     const byMode = (b: any) => {
@@ -2023,11 +2031,15 @@ const storeTransfers: ReportDef = {
   roles: ["admin", "executive"],
   description:
     "Warehouse-to-store deliveries: how much was asked, sent and received, how long it took, and what was lost.",
-  filters: ["from", "to", "groupBy"],
+  filters: ["from", "to", "store", "groupBy"],
   groupByOptions: ["Transfer", "Store", "Item"],
   run: (d, f) => {
     const list = recs(d, "store-transfer").filter(
-      (t) => t.docstatus === 1 && t.postingDate >= f.from && t.postingDate <= f.to,
+      (t) =>
+        (!f.store || recs(d, "store").find((x) => x.id === f.store)?.name === t.store) &&
+        t.docstatus === 1 &&
+        t.postingDate >= f.from &&
+        t.postingDate <= f.to,
     );
     const sum = (t: any, k: string) =>
       (t.rows ?? []).reduce((s: number, r: any) => s + (Number(r[k]) || 0), 0);

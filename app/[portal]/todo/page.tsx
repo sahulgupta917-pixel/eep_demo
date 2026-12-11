@@ -57,6 +57,7 @@ export default function TodoPage() {
       "store-request": "Approved",
       return: "Received",
       "po-draft": "Sent",
+      "po-approve": "Approved",
       "po-receive": "Received",
     }[kind as string];
     setFlash(
@@ -193,7 +194,7 @@ export default function TodoPage() {
                           Reject
                         </button>
                       )}
-                      {["approval", "store-request", "return", "po-draft"].includes(r.kind) && (
+                      {["approval", "store-request", "return", "po-draft", "po-approve"].includes(r.kind) && (
                         <button className="btn-primary h-8 px-3 text-xs" onClick={() => doIt(r.kind, [r.id])}>
                           {g.action}
                         </button>

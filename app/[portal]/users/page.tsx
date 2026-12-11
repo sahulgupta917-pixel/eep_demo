@@ -293,6 +293,19 @@ function UserForm({
             onChange={(e) => setF({ ...f, weeklyTaskTarget: Number(e.target.value) })}
           />
         </Field>
+        {f.role === "rep" && (
+          <Field label="Commission (% of sales)">
+            <input
+              className="input"
+              type="number"
+              min={0}
+              max={50}
+              step={0.5}
+              value={Math.round((f.commissionRate ?? 0.03) * 1000) / 10}
+              onChange={(e) => setF({ ...f, commissionRate: Math.max(0, Number(e.target.value)) / 100 })}
+            />
+          </Field>
+        )}
       </div>
       <div>
         <span className="label">Warehouse sections</span>

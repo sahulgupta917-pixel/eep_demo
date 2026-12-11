@@ -4,7 +4,7 @@ import type { ErpData, User } from "../types";
 import { isoDate } from "../utils";
 import { creditRows } from "./credit";
 import { getRec, item, legacyQty, recs } from "./ledger";
-import { reorderRows } from "./reorder";
+import { decideStorePO, reorderRows } from "./reorder";
 import { approve as approveTransfer, transfers } from "./stores";
 import { receiveBack } from "./storeOps";
 import { performAction, receivePO } from "../actions";
@@ -16,6 +16,7 @@ export type TodoKind =
   | "to-pack"
   | "to-dispatch"
   | "return"
+  | "po-approve"
   | "po-draft"
   | "po-receive"
   | "dues"
@@ -60,6 +61,13 @@ export const TODO_GROUPS: { kind: TodoKind; title: string; hint: string; bulk?: 
     hint: "Receive into the warehouse",
     bulk: "Receive selected",
     action: "Receive",
+  },
+  {
+    kind: "po-approve",
+    title: "Store purchase orders to approve",
+    hint: "Approving sends them to the supplier",
+    bulk: "Approve selected",
+    action: "Approve",
   },
   {
     kind: "po-draft",
@@ -123,6 +131,16 @@ export function todoItems(d: ErpData): TodoItem[] {
     });
   for (const p of d.purchaseOrders) {
     const sup = d.suppliers.find((s) => s.id === p.supplierId)?.name ?? "";
+    if (p.status === "pending")
+      out.push({
+        id: p.id,
+        kind: "po-approve",
+        title: `${p.poNo} · ${sup}`,
+        sub: `${p.lines.length} items · from a store · ${p.createdBy}`,
+        amount: poValue(p),
+        since: p.createdOn,
+        href: "po-approvals",
+      });
     if (p.status === "draft")
       out.push({
         id: p.id,
@@ -228,6 +246,7 @@ export function doJob(d: ErpData, u: User, kind: TodoKind, id: string): string |
   if (kind === "store-request") return approveWhatWeHave(d, u, id);
   if (kind === "return") return receiveReturn(d, u, id) || null;
   if (kind === "po-draft") return sendPO(d, id);
+  if (kind === "po-approve") return decideStorePO(d, u, id, true);
   if (kind === "po-receive") return receiveInFull(d, u, id) || null;
   return "Not a one-click job";
 }

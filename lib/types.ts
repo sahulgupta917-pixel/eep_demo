@@ -12,6 +12,8 @@ export interface User {
   monthlySalesTarget: number;
   weeklyTaskTarget: number;
   storeId?: string; // store managers: the store they run
+  /** reps: share of their sales paid as commission, e.g. 0.03 = 3% */
+  commissionRate?: number;
 }
 
 // grocery
@@ -156,6 +158,8 @@ export interface ErpData {
   salesHistory?: SalesMonth[];
   /** loyalty programme: members, points and settings */
   loyalty?: import("./erp/loyalty").LoyaltyData;
+  /** buying rules per item category (lead time, safety stock, cover, buyer) */
+  categoryRules?: Record<string, import("./erp/categories").CategoryRule>;
 }
 
 export interface SalesMonth {
@@ -209,7 +213,8 @@ export interface Supplier {
   notes: string;
 }
 
-export type POStatus = "draft" | "sent" | "partial" | "received" | "cancelled";
+/** pending: a store manager's order waiting for the central purchasing team; rejected: turned down by them */
+export type POStatus = "pending" | "rejected" | "draft" | "sent" | "partial" | "received" | "cancelled";
 export interface POLine {
   refId: string; // grocery id or bright idea id
   name: string;
@@ -230,6 +235,12 @@ export interface PurchaseOrder {
   status: POStatus;
   rating?: number; // 1-5
   notes: string;
+  /** raised by a store manager for this store (goes to central purchasing for approval) */
+  storeId?: string;
+  /** when central purchasing approved or rejected it, and who */
+  decidedBy?: string;
+  decidedOn?: string;
+  rejectReason?: string;
 }
 
 // team

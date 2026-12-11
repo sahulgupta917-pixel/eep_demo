@@ -1,9 +1,10 @@
 "use client";
 
+import ExportMenu from "@/components/ExportMenu";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Download, Printer } from "lucide-react";
+import { Printer } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { REPORTS, defaultFilters, type Col, type Filter } from "@/lib/erp/reports";
 import { docHref, listForLink } from "@/lib/erp/doctypes";
@@ -13,7 +14,7 @@ import { AreaChartBox, BarChartBox, LineChartBox } from "@/components/charts";
 import { Card, NoAccess, PageHeader } from "@/components/ui";
 import { FullViewButton, FullReportButton, readFullViewState, useFullView } from "@/components/FullView";
 import { heading } from "@/lib/headings";
-import { downloadCsv, fmtDate } from "@/lib/utils";
+import { fmtDate } from "@/lib/utils";
 
 const MONEY = (n: number) => {
   if (n === undefined || n === null || Number.isNaN(n)) return "";
@@ -205,6 +206,21 @@ export default function ReportPage() {
           </select>,
           "w-52",
         );
+      case "store":
+        return wrap(
+          "Store",
+          <select className="input" value={f.store ?? ""} onChange={(e) => set("store", e.target.value)}>
+            <option value="">All stores</option>
+            {recs(data, "store")
+              .filter((x) => !x.disabled)
+              .map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.storeName}
+                </option>
+              ))}
+          </select>,
+          "w-52",
+        );
       case "party":
         return wrap(
           "Party",
@@ -240,24 +256,19 @@ export default function ReportPage() {
         subtitle={def.description}
         actions={
           <>
-            <button
-              className="btn-ghost"
-              onClick={() =>
-                downloadCsv(
-                  `${def.key}.csv`,
-                  r.rows.map((row) =>
-                    Object.fromEntries(
-                      r.columns.map((c) => [
-                        c.label || c.key,
-                        c.type === "money" ? Math.round((row[c.key] ?? 0) * 100) / 100 : (row[c.key] ?? ""),
-                      ]),
-                    ),
+            <ExportMenu
+              filename={`${def.key}.csv`}
+              rows={() =>
+                r.rows.map((row) =>
+                  Object.fromEntries(
+                    r.columns.map((c) => [
+                      c.label || c.key,
+                      c.type === "money" ? Math.round((row[c.key] ?? 0) * 100) / 100 : (row[c.key] ?? ""),
+                    ]),
                   ),
                 )
               }
-            >
-              <Download size={16} /> CSV
-            </button>
+            />
             <button className="btn-ghost" onClick={() => window.print()}>
               <Printer size={16} /> Print
             </button>

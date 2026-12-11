@@ -1,9 +1,10 @@
 "use client";
 
+import ExportMenu from "@/components/ExportMenu";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Cake, CheckCircle2, Download, Gift, Heart, Plus, Sparkles, Users } from "lucide-react";
+import { Cake, CheckCircle2, Gift, Heart, Plus, Sparkles, Users } from "lucide-react";
 import { useStore } from "@/lib/store";
 import {
   autoSendWishes,
@@ -23,7 +24,7 @@ import {
 import { Badge, Card, Modal, NoAccess, PageHeader, StatCard, TabButtons, Table } from "@/components/ui";
 import { FullViewButton } from "@/components/FullView";
 import MemberForm, { blankMember } from "@/components/loyalty/MemberForm";
-import { downloadCsv, fmtDate, fmtMoney } from "@/lib/utils";
+import { fmtDate, fmtMoney } from "@/lib/utils";
 
 type Tab = "members" | "celebrations" | "activity" | "rules";
 
@@ -152,29 +153,24 @@ export default function LoyaltyPage() {
         subtitle={`Members, ${P}, tiers and birthday / anniversary wishes. ${P} are earned on every counter bill and used at the till.`}
         actions={
           <>
-            <button
-              className="btn-ghost"
-              onClick={() =>
-                downloadCsv(
-                  "loyalty-members.csv",
-                  shown.map(({ m, s: st }) => ({
-                    "Client Name": m.name,
-                    "Contact No.": m.phone,
-                    Email: m.email,
-                    Birthday: m.birthday,
-                    Anniversary: m.anniversary,
-                    Tier: st.tier.name,
-                    Points: st.points,
-                    Visits: st.visits,
-                    "Total Spend": st.spend,
-                    "Last Visit": st.lastVisit,
-                    "Joined On": m.joinedOn,
-                  })),
-                )
+            <ExportMenu
+              filename={"loyalty-members.csv"}
+              rows={() =>
+                shown.map(({ m, s: st }) => ({
+                  "Client Name": m.name,
+                  "Contact No.": m.phone,
+                  Email: m.email,
+                  Birthday: m.birthday,
+                  Anniversary: m.anniversary,
+                  Tier: st.tier.name,
+                  Points: st.points,
+                  Visits: st.visits,
+                  "Total Spend": st.spend,
+                  "Last Visit": st.lastVisit,
+                  "Joined On": m.joinedOn,
+                }))
               }
-            >
-              <Download size={16} /> CSV
-            </button>
+            />
             <FullViewButton />
             {canEdit && (
               <button

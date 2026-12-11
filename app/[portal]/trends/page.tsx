@@ -6,6 +6,8 @@ import { useStore } from "@/lib/store";
 import { LONG, PERIODS, monthlySales, salesTrends, yearOverYear, type Period } from "@/lib/erp/trends";
 import { AreaChartBox, BarChartBox, LineChartBox } from "@/components/charts";
 import { Card, NoAccess, PageHeader, StatCard, TabButtons } from "@/components/ui";
+import CustomerBehaviour from "@/components/CustomerBehaviour";
+import ExportMenu from "@/components/ExportMenu";
 import { ChangeBars, ChangeChip, CompareBars } from "@/components/TrendBits";
 import { ShortList } from "@/components/FullView";
 import { fmtDate, fmtMoney, fmtNum } from "@/lib/utils";
@@ -13,6 +15,7 @@ import { fmtDate, fmtMoney, fmtNum } from "@/lib/utils";
 export default function TrendsPage() {
   const { data, user } = useStore();
   const [period, setPeriod] = useState<Period>("30d");
+  const [storeId, setStoreId] = useState("");
   const t = useMemo(() => salesTrends(data, period), [data, period]);
   const span = LONG[period] ?? 12;
   const months = useMemo(() => monthlySales(data, span), [data, span]);
@@ -31,6 +34,46 @@ export default function TrendsPage() {
       <PageHeader
         title="Sales trends"
         subtitle="What's selling, what's growing and what's slipping. Every number is compared with the period just before it."
+        actions={
+          <ExportMenu
+            filename={`sales-trends-${period}`}
+            sheet="Sales trends"
+            rows={() => [
+              ...t.top.map((m) => ({
+                View: "Item",
+                Name: m.label,
+                "This period": Math.round(m.cur * 100) / 100,
+                "Period before": Math.round(m.prev * 100) / 100,
+                "Change %": m.change ?? "",
+                Units: m.qty,
+              })),
+              ...t.sections.map((m) => ({
+                View: "Section",
+                Name: m.label,
+                "This period": Math.round(m.cur * 100) / 100,
+                "Period before": Math.round(m.prev * 100) / 100,
+                "Change %": m.change ?? "",
+                Units: m.qty,
+              })),
+              ...t.stores.map((m) => ({
+                View: "Store",
+                Name: m.label,
+                "This period": Math.round(m.cur * 100) / 100,
+                "Period before": Math.round(m.prev * 100) / 100,
+                "Change %": m.change ?? "",
+                Units: m.qty,
+              })),
+              ...t.customers.map((m) => ({
+                View: "Customer",
+                Name: m.label,
+                "This period": Math.round(m.cur * 100) / 100,
+                "Period before": Math.round(m.prev * 100) / 100,
+                "Change %": m.change ?? "",
+                Units: m.qty,
+              })),
+            ]}
+          />
+        }
       />
 
       <TabButtons tabs={PERIODS} active={period} onChange={setPeriod} />
@@ -196,6 +239,8 @@ export default function TrendsPage() {
           <CompareBars rows={t.customers} empty="No customers." />
         </Card>
       </div>
+
+      <CustomerBehaviour period={period} storeId={storeId} setStoreId={setStoreId} />
 
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2">

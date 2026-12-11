@@ -9,6 +9,7 @@ import PerformanceView, { Progress } from "@/components/PerformanceView";
 import { InfoReport } from "@/components/FullView";
 import { RepScorecards } from "@/components/ReportGraphics";
 import { repStats } from "@/lib/perf";
+import { commissionRate, repCommission } from "@/lib/erp/clientOrders";
 import { fmtMoney } from "@/lib/utils";
 
 export default function PerformancePage() {
@@ -16,7 +17,12 @@ export default function PerformancePage() {
   const isAdmin = user!.role === "admin";
   const reps = data.users.filter((u) => u.role === "rep");
   const [selected, setSelected] = useState<string | null>(null);
-  const [editing, setEditing] = useState<{ id: string; sales: number; tasks: number } | null>(null);
+  const [editing, setEditing] = useState<{
+    id: string;
+    sales: number;
+    tasks: number;
+    commission: number;
+  } | null>(null);
   const stats = useMemo(() => reps.map((u) => ({ u, st: repStats(data, u.name) })), [data, reps]);
 
   if (!isAdmin) {
@@ -60,7 +66,14 @@ export default function PerformancePage() {
           <RepScorecards
             selected={selected}
             onSelect={setSelected}
-            onTargets={(r) => setEditing({ id: r.id, sales: r.salesTarget, tasks: r.taskTarget })}
+            onTargets={(r) =>
+              setEditing({
+                id: r.id,
+                sales: r.salesTarget,
+                tasks: r.taskTarget,
+                commission: commissionRate(data.users.find((u) => u.id === r.id)!) * 100,
+              })
+            }
             reps={stats.map(({ u, st }) => ({
               id: u.id,
               name: u.name,
@@ -82,6 +95,7 @@ export default function PerformancePage() {
                 <th className="th">Sales Representative</th>
                 <th className="th w-56">MTD Sales</th>
                 <th className="th w-48">Weekly Tasks</th>
+                <th className="th text-right">Commission (MTD)</th>
                 <th className="th text-right">Weekly Movement</th>
                 <th className="th text-right">Count Accuracy</th>
                 <th className="th text-right">Exceptions</th>
@@ -106,6 +120,12 @@ export default function PerformancePage() {
                 <td className="td">
                   <Progress label="" value={st.tasksWeek} target={u.weeklyTaskTarget} />
                 </td>
+                <td className="td text-right tabular-nums">
+                  {fmtMoney(repCommission(data, u).earned)}
+                  <span className="block text-xs text-slate-500">
+                    {Math.round(commissionRate(u) * 1000) / 10}%
+                  </span>
+                </td>
                 <td className="td text-right tabular-nums">{st.activityWeek}</td>
                 <td className="td text-right tabular-nums">
                   {st.accuracy === null ? "—" : `${st.accuracy}%`}
@@ -116,7 +136,12 @@ export default function PerformancePage() {
                   <button
                     className="btn-ghost px-2.5 py-1 text-xs"
                     onClick={() =>
-                      setEditing({ id: u.id, sales: u.monthlySalesTarget, tasks: u.weeklyTaskTarget })
+                      setEditing({
+                        id: u.id,
+                        sales: u.monthlySalesTarget,
+                        tasks: u.weeklyTaskTarget,
+                        commission: commissionRate(u) * 100,
+                      })
                     }
                   >
                     <Target size={14} /> Targets
@@ -146,6 +171,7 @@ export default function PerformancePage() {
                 const u = d.users.find((x) => x.id === editing.id)!;
                 u.monthlySalesTarget = editing.sales;
                 u.weeklyTaskTarget = editing.tasks;
+                u.commissionRate = Math.max(0, editing.commission) / 100;
               });
               setEditing(null);
             }}
@@ -167,6 +193,17 @@ export default function PerformancePage() {
                 min={0}
                 value={editing.tasks}
                 onChange={(e) => setEditing({ ...editing, tasks: Number(e.target.value) })}
+              />
+            </Field>
+            <Field label="Commission (% of sales)">
+              <input
+                className="input"
+                type="number"
+                min={0}
+                max={50}
+                step={0.5}
+                value={editing.commission}
+                onChange={(e) => setEditing({ ...editing, commission: Number(e.target.value) })}
               />
             </Field>
             <div className="flex justify-end">

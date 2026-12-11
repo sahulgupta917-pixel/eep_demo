@@ -101,6 +101,8 @@ export interface SaleLine {
   bill: string;
   /** true for counter (POS) bills */
   pos?: boolean;
+  /** the loyalty member on a counter bill */
+  member?: string;
 }
 
 /** one line per item sold, from submitted sales invoices and POS bills (returns count as minus) */
@@ -122,6 +124,7 @@ export function saleLines(d: ErpData): SaleLine[] {
         storeId,
         bill: String(doc.id ?? doc.name ?? ""),
         pos,
+        member: doc.loyaltyMember || undefined,
       });
     }
   };
@@ -482,4 +485,87 @@ export function daySummary(d: ErpData, now = new Date()) {
   ]
     .filter((x, i, a) => x !== "" || (a[i - 1] !== "" && i < a.length - 1))
     .join("\n");
+}
+
+/**
+ * Customer behaviour for one store (or all): who buys, how often, how much, and whether they come back.
+ * A customer is a loyalty member on counter bills, or the billed customer on invoices; walk-ins are counted
+ * as bills but not as customers.
+ */
+export function customerBehaviour(d: ErpData, p: Period, storeId?: string, now = new Date()) {
+  const r = ranges(p, now);
+  const lines = saleLines(d).filter((l) => !storeId || l.storeId === storeId);
+  const who = (l: SaleLine) =>
+    l.member ? `m:${l.member}` : l.customer && l.customer !== "Walk-in Customer" ? `c:${l.customer}` : "";
+  const label = (k: string, l: SaleLine) =>
+    k.startsWith("m:") ? (d.loyalty?.members.find((m) => m.id === l.member)?.name ?? "Member") : l.customer;
+  const firstSeen = new Map<string, string>();
+  for (const l of lines) {
+    const k = who(l);
+    if (k && (!firstSeen.has(k) || l.date < firstSeen.get(k)!)) firstSeen.set(k, l.date);
+  }
+  const period = (rg: Range) => {
+    const ls = lines.filter((l) => inRange(l.date, rg));
+    const bills = new Map<string, { who: string; date: string; amount: number; items: number }>();
+    for (const l of ls) {
+      const b = bills.get(l.bill) ?? { who: who(l), date: l.date, amount: 0, items: 0 };
+      b.amount += l.amount;
+      b.items += l.qty;
+      bills.set(l.bill, b);
+    }
+    const bs = [...bills.values()].filter((b) => b.amount > 0);
+    const byWho = new Map<string, { bills: number; spend: number; dates: string[]; name: string }>();
+    for (const l of ls) {
+      const k = who(l);
+      if (!k) continue;
+      const x = byWho.get(k) ?? { bills: 0, spend: 0, dates: [], name: label(k, l) };
+      x.spend += l.amount;
+      if (!x.dates.includes(l.date)) x.dates.push(l.date);
+      byWho.set(k, x);
+    }
+    for (const b of bs) if (b.who && byWho.has(b.who)) byWho.get(b.who)!.bills++;
+    const custs = [...byWho.entries()];
+    const known = bs.filter((b) => b.who);
+    const isNew = custs.filter(([k]) => (firstSeen.get(k) ?? "") >= rg.from).length;
+    const repeat = custs.filter(([, x]) => x.bills >= 2).length;
+    const gaps: number[] = [];
+    for (const [, x] of custs) {
+      const ds = [...x.dates].sort();
+      for (let i = 1; i < ds.length; i++)
+        gaps.push((new Date(ds[i]).getTime() - new Date(ds[i - 1]).getTime()) / 864e5);
+    }
+    const sales = bs.reduce((s, b) => s + b.amount, 0);
+    return {
+      sales,
+      bills: bs.length,
+      customers: custs.length,
+      newCustomers: isNew,
+      returning: custs.length - isNew,
+      repeatRate: custs.length ? Math.round((repeat / custs.length) * 100) : 0,
+      billsPerCustomer: custs.length ? Math.round((known.length / custs.length) * 10) / 10 : 0,
+      avgBill: bs.length ? sales / bs.length : 0,
+      itemsPerBill: bs.length ? Math.round((bs.reduce((s, b) => s + b.items, 0) / bs.length) * 10) / 10 : 0,
+      daysBetween: gaps.length ? Math.round((gaps.reduce((a, b) => a + b, 0) / gaps.length) * 10) / 10 : null,
+      knownShare: bs.length ? Math.round((known.length / bs.length) * 100) : 0,
+      top: custs
+        .map(([k, x]) => ({
+          key: k,
+          name: x.name,
+          bills: x.bills,
+          spend: Math.round(x.spend * 100) / 100,
+          isNew: (firstSeen.get(k) ?? "") >= rg.from,
+        }))
+        .sort((a, b) => b.spend - a.spend)
+        .slice(0, 8),
+      byDay: [0, 1, 2, 3, 4, 5, 6].map((wd) => {
+        const xs = bs.filter((b) => new Date(b.date + "T00:00:00").getDay() === wd);
+        return {
+          day: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][wd],
+          bills: xs.length,
+          sales: Math.round(xs.reduce((s, b) => s + b.amount, 0)),
+        };
+      }),
+    };
+  };
+  return { cur: period(r.cur), prev: period(r.prev), range: r };
 }

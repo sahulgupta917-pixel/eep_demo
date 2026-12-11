@@ -1,16 +1,17 @@
 "use client";
 
+import ExportMenu from "@/components/ExportMenu";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Download, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { DOCTYPES, linkLabel } from "@/lib/erp/doctypes";
 import { recs, totalItemQty } from "@/lib/erp/ledger";
 import { Badge, NoAccess, PageHeader, Table } from "@/components/ui";
 import { FullViewButton, readFullViewState, useFullView } from "@/components/FullView";
 import { heading } from "@/lib/headings";
-import { SECTION_META, downloadCsv, fmtDate, fmtMoney } from "@/lib/utils";
+import { SECTION_META, fmtDate, fmtMoney } from "@/lib/utils";
 import type { Section } from "@/lib/types";
 
 export default function DocListPage() {
@@ -64,8 +65,7 @@ export default function DocListPage() {
       check: x.type === "check",
     }));
   // the description column only when it says something the next column doesn't
-  const showTitle =
-    dt.submittable && (rows.some(({ r }) => dt.title(r) !== String(r[dt.list[0]?.key] ?? "")));
+  const showTitle = dt.submittable && rows.some(({ r }) => dt.title(r) !== String(r[dt.list[0]?.key] ?? ""));
   const cols: Col[] = full ? [...dt.list, ...extra] : dt.list.slice(0, showTitle ? 2 : 3);
 
   const cell = (r: (typeof rows)[number]["r"], c: Col) => {
@@ -89,21 +89,16 @@ export default function DocListPage() {
         subtitle={dt.description}
         actions={
           <>
-            <button
-              className="btn-ghost"
-              onClick={() =>
-                downloadCsv(
-                  `${dt.key}.csv`,
-                  filtered.map(({ r, st }) => ({
-                    ID: r.name,
-                    ...(dt.submittable ? { Status: st?.label } : {}),
-                    ...Object.fromEntries(dt.list.map((c) => [c.label, r[c.key] ?? ""])),
-                  })),
-                )
+            <ExportMenu
+              filename={`${dt.key}.csv`}
+              rows={() =>
+                filtered.map(({ r, st }) => ({
+                  ID: r.name,
+                  ...(dt.submittable ? { Status: st?.label } : {}),
+                  ...Object.fromEntries(dt.list.map((c) => [c.label, r[c.key] ?? ""])),
+                }))
               }
-            >
-              <Download size={16} /> CSV
-            </button>
+            />
             <FullViewButton state={{ q, status }} />
             {canEdit && (
               <Link href={`${base}/new`} className="btn-primary">

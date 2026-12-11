@@ -515,7 +515,7 @@ const SALES_INVOICE: DocType = {
       },
     },
   ],
-  view: ["admin"],
+  view: ["admin", "rep"],
   edit: ["admin"],
 };
 

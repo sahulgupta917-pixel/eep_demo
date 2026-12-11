@@ -1,16 +1,17 @@
 "use client";
 
+import ExportMenu from "@/components/ExportMenu";
 import { readFullViewState } from "@/components/FullView";
 import { Suspense, useCallback, useMemo, useState } from "react";
 import { Toast } from "@/components/StockAction";
 import { ensureItemForBright, logStockChange, snapshot } from "@/lib/erp/sync";
 import { useSearchParams } from "next/navigation";
-import { AlertTriangle, Download, Minus, Pencil, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, Minus, Pencil, Plus, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import type { BrightProduct } from "@/lib/types";
 import { Badge, Card, Field, Modal, NoAccess, PageHeader, RowMenu, StatCard, Table } from "@/components/ui";
 import { BarChartBox, DonutChart, topSlices } from "@/components/charts";
-import { SECTION_META, downloadCsv, fmtMoney, fmtNum, uid } from "@/lib/utils";
+import { SECTION_META, fmtMoney, fmtNum, uid } from "@/lib/utils";
 
 const COLOR = SECTION_META["bright-idea"].color;
 const REGIONS = ["North", "South", "East", "West", "Central"];
@@ -103,24 +104,19 @@ function BrightIdea() {
         accent={COLOR}
         actions={
           <>
-            <button
-              className="btn-ghost"
-              onClick={() =>
-                downloadCsv(
-                  "bright-idea-products.csv",
-                  rows.map((b) => ({
-                    Product: b.productName,
-                    Supplier: b.supplierName,
-                    Region: b.region,
-                    Quantity: b.quantity,
-                    MinQuantity: b.minQuantity,
-                    UnitPrice: b.unitPrice,
-                  })),
-                )
+            <ExportMenu
+              filename={"bright-idea-products.csv"}
+              rows={() =>
+                rows.map((b) => ({
+                  Product: b.productName,
+                  Supplier: b.supplierName,
+                  Region: b.region,
+                  Quantity: b.quantity,
+                  MinQuantity: b.minQuantity,
+                  UnitPrice: b.unitPrice,
+                }))
               }
-            >
-              <Download size={16} /> CSV
-            </button>
+            />
             <button
               className="btn-primary"
               onClick={() =>

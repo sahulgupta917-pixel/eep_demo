@@ -34,6 +34,7 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
           { href: base, label: "Overview" },
           { href: `${base}/sales`, label: "Sales" },
           { href: `${base}/stock`, label: "Stock" },
+          { href: `${base}/order`, label: "Supplier orders" },
           { href: `${base}/count`, label: "Stock count" },
           { href: `${base}/accounts`, label: "Accounts" },
         ]}

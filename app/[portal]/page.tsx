@@ -29,6 +29,8 @@ import { useRouter } from "next/navigation";
 import { waLink } from "@/lib/erp/credit";
 import { ChangeChip } from "@/components/TrendBits";
 import AdminCashTrends from "@/components/AdminCashTrends";
+import BuyingPanel from "@/components/BuyingPanel";
+import RepDashboard from "@/components/RepDashboard";
 import TargetGauges from "@/components/TargetGauges";
 import { AdminInfographics } from "@/components/DashInfographics";
 
@@ -59,6 +61,7 @@ import {
 export default function DashboardPage() {
   const { user } = useStore();
   if (user!.role === "store") return <StoreHome />;
+  if (user!.role === "rep") return <RepDashboard />;
   return user!.role === "executive" ? <ExecutiveDashboard /> : <Dashboard />;
 }
 
@@ -280,6 +283,8 @@ function Dashboard() {
       {!isAdmin && <RepToday />}
 
       {isAdmin && <AdminCashTrends base={base} />}
+
+      {isAdmin && <BuyingPanel base={base} />}
 
       {isAdmin && <TargetGauges settingsHref={`${base}/settings`} />}
 
