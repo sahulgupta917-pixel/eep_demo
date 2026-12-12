@@ -241,6 +241,16 @@ export const EXECUTIVE_LINKS: ModGroup[] = [
     ],
   },
   {
+    title: "Management reports",
+    links: [
+      rep("store-performance"),
+      rep("category-performance"),
+      rep("sales-team", "Sales team & commission"),
+      rep("customer-behaviour"),
+      rep("po-tracking", "Purchase order tracking"),
+    ],
+  },
+  {
     title: "Sales & purchasing",
     links: [
       hub("Sales", [

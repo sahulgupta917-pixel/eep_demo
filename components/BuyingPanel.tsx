@@ -14,7 +14,9 @@ import { Card } from "@/components/ui";
 import { BarChartBox, LineChartBox } from "@/components/charts";
 import { POStatusBadge } from "@/components/PurchaseOrderParts";
 
-export default function BuyingPanel({ base }: { base: string }) {
+export default function BuyingPanel({ base, readOnly }: { base: string; readOnly?: boolean }) {
+  // the executive can't open the purchase order pages: their links go to the tracking report instead
+  const link = (href: string) => (readOnly ? "report/po-tracking?groupBy=Status" : href);
   const { data } = useStore();
   const trend = useMemo(() => buyingTrend(data), [data]);
   const season = useMemo(() => seasonality(data), [data]);
@@ -87,7 +89,7 @@ export default function BuyingPanel({ base }: { base: string }) {
           subtitle={`${fmtMoney(po.openValue)} on order · ${po.dueThisWeek.length} due this week`}
           action={
             <Link
-              href={`${base}/purchase-orders`}
+              href={`${base}/${readOnly ? "report/po-tracking" : "purchase-orders"}`}
               className="text-xs font-medium text-slate-600 hover:text-slate-900"
             >
               All orders →
@@ -98,7 +100,7 @@ export default function BuyingPanel({ base }: { base: string }) {
             {tiles.map((t) => (
               <Link
                 key={t.label}
-                href={`${base}/${t.href}`}
+                href={`${base}/${link(t.href)}`}
                 className="rounded-xl bg-slate-50 p-2.5 text-center ring-1 ring-slate-200/70 transition hover:bg-white hover:shadow-sm"
               >
                 <t.icon size={16} className={`mx-auto ${t.tone}`} />

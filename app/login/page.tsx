@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BarChart3, ShieldCheck, Store, UserRound } from "lucide-react";
-import BrandIcon from "@/components/BrandIcon";
+import { BrandLogo } from "@/components/BrandIcon";
 import { useStore } from "@/lib/store";
 
 export default function LoginPage() {
@@ -40,9 +40,7 @@ export default function LoginPage() {
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="on-dark relative hidden flex-col justify-between overflow-hidden bg-ink-900 p-12 text-white lg:flex">
         <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-lg bg-white/10">
-            <BrandIcon size={20} />
-          </span>
+          <BrandLogo size={40} className="rounded-lg" />
           <span className="font-semibold">{data.settings.firmName}</span>
         </div>
         <div>

@@ -2,6 +2,22 @@
 // and (drawn from the same shapes) the browser-tab icon in app/icon.tsx.
 import { Warehouse } from "lucide-react";
 
+/** the logo picture (public/logo.png): the gradient tile with the warehouse on it */
+export function BrandLogo({ size = 36, className = "" }: { size?: number; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/logo.png"
+      alt=""
+      width={size}
+      height={size}
+      className={`shrink-0 select-none ${className}`}
+      style={{ width: size, height: size }}
+      draggable={false}
+    />
+  );
+}
+
 export default function BrandIcon({ size = 18, className }: { size?: number; className?: string }) {
   return <Warehouse size={size} className={className} aria-hidden />;
 }

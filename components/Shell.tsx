@@ -74,7 +74,7 @@ import { creditRows } from "@/lib/erp/credit";
 import { celebrations } from "@/lib/erp/loyalty";
 import CommandPalette, { rememberVisit, type Jump } from "@/components/CommandPalette";
 import AiAssistant from "@/components/AiAssistant";
-import BrandIcon from "@/components/BrandIcon";
+import { BrandLogo } from "@/components/BrandIcon";
 import TabTitle from "@/components/TabTitle";
 
 const SECTION_ICON: Record<Section, React.ElementType> = {
@@ -988,9 +988,7 @@ export default function Shell({ portal, children }: { portal: Role; children: Re
       <div
         className={`flex items-center gap-2.5 py-4 ${mini ? "justify-center px-2" : "pl-5 pr-10 lg:pr-5"}`}
       >
-        <span className="soft-logo grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white">
-          <BrandIcon size={18} />
-        </span>
+        <BrandLogo size={36} className="rounded-xl shadow-[0_8px_18px_-8px_rgba(149,133,242,0.7)]" />
         {!mini && (
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">{data.settings.firmName}</p>
@@ -1189,9 +1187,7 @@ export default function Shell({ portal, children }: { portal: Role; children: Re
         <TabTitle full firm={data.settings.firmName} />
         <div className="full-view min-h-screen">
           <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur lg:px-8">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-rose-400 via-violet-500 to-teal-400 text-white shadow">
-              <BrandIcon size={16} />
-            </span>
+            <BrandLogo size={32} className="rounded-lg shadow" />
             <p className="truncate text-sm font-semibold text-slate-900">{data.settings.firmName}</p>
             <span className="rounded-full bg-violet-50 px-2.5 py-0.5 text-xs font-medium text-violet-700 ring-1 ring-violet-200">
               Full report

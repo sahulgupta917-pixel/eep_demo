@@ -1,6 +1,7 @@
 import type { ErpData, Role } from "../types";
 import type { Account, GLEntry } from "./types";
 import { storePL, storeVouchers } from "./storeOps";
+import { EXEC_REPORTS } from "./reportsExec";
 import { isoDate, today, fmtMoney } from "../utils";
 import {
   CC,
@@ -2229,6 +2230,7 @@ export const REPORTS: Record<string, ReportDef> = Object.fromEntries(
     salesRegister,
     posRegister,
     storeTransfers,
+    ...EXEC_REPORTS,
   ].map((r) => [r.key, r]),
 );
 

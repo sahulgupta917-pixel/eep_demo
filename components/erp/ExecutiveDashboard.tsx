@@ -12,6 +12,8 @@ import { FY_LABEL } from "@/lib/erp/seed";
 import { BarChartBox, DonutChart, LineChartBox, topSlices } from "@/components/charts";
 import { Card, StatCard } from "@/components/ui";
 import TargetGauges from "@/components/TargetGauges";
+import BuyingPanel from "@/components/BuyingPanel";
+import ExecOperations from "@/components/erp/ExecOperations";
 import { ExecutiveInfographics } from "@/components/DashInfographics";
 import { cashForecast } from "@/lib/erp/cashflow";
 import { fmtMoney } from "@/lib/utils";
@@ -118,6 +120,10 @@ export default function ExecutiveDashboard() {
 
       <TargetGauges />
 
+      <ExecOperations base={base} />
+
+      <BuyingPanel base={base} readOnly={isExec} />
+
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <Card title="Income, expenses and profit" subtitle="Last 8 months">
@@ -186,7 +192,7 @@ export default function ExecutiveDashboard() {
         </Card>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {EXECUTIVE_LINKS.map((g) => (
           <section
             key={g.title}
